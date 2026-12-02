@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { randomUUID } from 'crypto';
 import { supabaseAdmin, isSupabaseAdminReady } from '../config/supabase.js';
 import { mockCourses } from '../data/mock.js';
-import { requireAuth, requireRole } from '../middleware/auth.js';
+import { readOptionalUser, requireAuth, requireRole } from '../middleware/auth.js';
 import {
   checkReorderAccess,
   collectReorderIds,
@@ -62,6 +62,92 @@ function stripLessonQuestions(lesson) {
   return {
     ...lesson,
     content: { ...content, tabs: slimTabs, exercises: [], questionCount }
+  };
+}
+
+// Thuộc tính của tab được giữ khi bài đang khóa: chỉ đủ để vẽ tên tab, không
+// mang link video/âm thanh hay câu hỏi.
+const LOCKED_TAB_KEYS = ['id', 'title', 'label', 'type', 'kind'];
+
+/**
+ * Bài chưa được quyền xem: bỏ link video và toàn bộ nội dung học, chỉ giữ tên
+ * bài và vài con số để trang khóa học vẫn vẽ được danh sách bài.
+ */
+function lockLesson(lesson) {
+  const content = parseStoredContent(lesson?.content);
+  const tabs = Array.isArray(content.tabs) ? content.tabs : [];
+  const slimTabs = tabs.map((tab) => {
+    const kept = Object.fromEntries(
+      LOCKED_TAB_KEYS.filter((key) => tab?.[key] !== undefined).map((key) => [key, tab[key]])
+    );
+    const exercises = Array.isArray(tab?.exercises) ? tab.exercises : [];
+    return { ...kept, exercises: [], questionCount: Number(tab?.questionCount) || exercises.length };
+  });
+  const looseExercises = Array.isArray(content.exercises) ? content.exercises : [];
+  const questionCount =
+    Number(content.questionCount) ||
+    looseExercises.length + slimTabs.reduce((total, tab) => total + tab.questionCount, 0);
+
+  return {
+    id: lesson.id,
+    chapter_id: lesson.chapter_id,
+    title: lesson.title,
+    position: lesson.position,
+    is_preview: lesson.is_preview,
+    video_url: '',
+    locked: true,
+    content: {
+      version: content.version,
+      ...(slimTabs.length ? { tabs: slimTabs } : {}),
+      lessonNumber: content.lessonNumber || '',
+      exerciseType: content.exerciseType || '',
+      videoTitle: content.videoTitle || '',
+      questionCount,
+      exercises: []
+    }
+  };
+}
+
+/**
+ * Người xem được học những gì của khóa này.
+ * - full: cả khóa (giáo viên/admin, khóa miễn phí, đã thanh toán).
+ * - assignedTitles: tên các bài được giáo viên giao riêng cho email này.
+ */
+export async function loadLessonAccess(course, viewer) {
+  if (!viewer) {
+    return { full: false, assignedTitles: new Set() };
+  }
+
+  if (viewer.role === 'admin' || viewer.role === 'teacher' || course.teacher_id === viewer.id) {
+    return { full: true, assignedTitles: new Set() };
+  }
+
+  const { data: paidOrders } = await supabaseAdmin
+    .from('orders')
+    .select('id')
+    .eq('user_id', viewer.id)
+    .eq('course_id', course.id)
+    .eq('status', 'paid')
+    .limit(1);
+
+  if (paidOrders?.length) {
+    return { full: true, assignedTitles: new Set() };
+  }
+
+  const email = String(viewer.email || '').toLowerCase();
+  if (!email) {
+    return { full: false, assignedTitles: new Set() };
+  }
+
+  const { data: assignments } = await supabaseAdmin
+    .from('lesson_assignments')
+    .select('lesson_title, lesson_assignment_recipients!inner(student_email)')
+    .in('course_key', [course.id, course.slug].filter(Boolean))
+    .ilike('lesson_assignment_recipients.student_email', email);
+
+  return {
+    full: false,
+    assignedTitles: new Set((assignments || []).map((row) => row.lesson_title))
   };
 }
 
@@ -864,6 +950,13 @@ router.get('/:courseId', async (req, res) => {
       return res.status(404).json({ message: 'Không tìm thấy khóa học.' });
     }
 
+    // Chỉ người có quyền mới nhận link video và bài tập của bài không cho xem
+    // thử. Trước đây API trả hết cho cả khách, ổ khóa chỉ nằm ở giao diện.
+    const viewer = await readOptionalUser(req);
+    const access = await loadLessonAccess(course, viewer);
+    const canOpen = (lesson) =>
+      access.full || lesson.is_preview || access.assignedTitles.has(lesson.title);
+
     const { chapters, ...courseFields } = course;
     // id/position của chương đi kèm ra client: trình sửa ngay trong phòng học
     // cần biết chương đích là chương nào khi kéo một bài sang chương khác.
@@ -871,15 +964,22 @@ router.get('/:courseId', async (req, res) => {
       id: chapter.id,
       title: chapter.title,
       position: chapter.position,
-      lessons: sortByPosition(chapter.lessons).map((lesson) =>
-        summaryOnly ? stripLessonQuestions(lesson) : lesson
-      )
+      lessons: sortByPosition(chapter.lessons).map((lesson) => {
+        if (!canOpen(lesson)) return lockLesson(lesson);
+        return summaryOnly ? stripLessonQuestions(lesson) : lesson;
+      })
     }));
 
-    // Nội dung khóa học đổi rất ít so với số lượt xem. Cho CDN của Vercel giữ
-    // bản trả về và phục vụ bản cũ trong lúc lấy bản mới, nên lượt xem thứ hai
-    // trở đi không phải chờ Supabase nữa.
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    if (req.headers.authorization) {
+      // Bản trả về phụ thuộc người xem: không cho CDN giữ.
+      res.set('Cache-Control', 'private, no-store');
+      res.set('Vary', 'Authorization');
+    } else {
+      // Bản cho khách giống nhau với mọi người (bài khóa đã bị che) nên vẫn
+      // cho CDN của Vercel giữ như trước.
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+      res.set('Vary', 'Authorization');
+    }
 
     return res.json({ data: { ...courseFields, sections }, mode: 'supabase' });
   } catch (err) {

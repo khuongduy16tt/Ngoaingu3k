@@ -75,6 +75,48 @@ export async function requireAuth(req, res, next) {
 }
 
 /**
+ * Đọc người dùng từ token nếu có, KHÔNG chặn request khi thiếu/sai token —
+ * cho các API công khai nhưng trả nhiều hơn cho người có quyền (vd nội dung
+ * bài học). Trả null khi là khách hoặc token không hợp lệ.
+ */
+export async function readOptionalUser(req) {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ') || !isSupabaseAdminReady()) {
+    return null;
+  }
+
+  const token = header.slice(7);
+  const cached = authCache.get(token);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.user;
+  }
+
+  try {
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !data.user) {
+      return null;
+    }
+
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    const user = {
+      id: data.user.id,
+      email: data.user.email,
+      role: profile?.role || 'student',
+    };
+    rememberAuth(token, user);
+    return user;
+  } catch (err) {
+    console.error('[readOptionalUser]', err.message);
+    return null;
+  }
+}
+
+/**
  * Role check middleware — requires the user to have a specific role.
  * Must be used AFTER requireAuth.
  */

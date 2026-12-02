@@ -325,14 +325,9 @@ on public.orders
 for select
 using (auth.uid() = user_id);
 
+-- Học viên không tự ghi đơn: mọi đơn do server tạo (giá lấy từ DB).
+-- Xem close-order-insert-migration.sql.
 drop policy if exists "users create pending orders" on public.orders;
-create policy "users create pending orders"
-on public.orders
-for insert
-with check (
-  auth.uid() = user_id
-  and status = 'pending'
-);
 
 drop policy if exists "admins manage all orders" on public.orders;
 create policy "admins manage all orders"

@@ -296,8 +296,14 @@ function normalizeRemoteSections(sections = []) {
 
 async function getCourseBySlugFromApi(courseSlug, { summaryOnly = false } = {}) {
   try {
+    // Server chỉ trả video/bài tập của bài khóa cho người đã mua, được giao bài
+    // hoặc giáo viên — nên phải gửi kèm phiên đăng nhập. Khách thì không có token.
+    const { data: sessionData } = isSupabaseReady()
+      ? await supabase.auth.getSession()
+      : { data: null };
     const response = await apiFetch(
-      `/api/courses/${encodeURIComponent(courseSlug)}${summaryOnly ? '?view=summary' : ''}`
+      `/api/courses/${encodeURIComponent(courseSlug)}${summaryOnly ? '?view=summary' : ''}`,
+      { token: sessionData?.session?.access_token }
     );
     const remoteCourse = response?.data;
 
