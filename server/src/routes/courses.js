@@ -473,6 +473,12 @@ async function saveCourseRecord(course, user) {
     if (existingCourse?.teacher_id && existingCourse.teacher_id !== teacherId && user.role !== 'admin') {
       throw new Error('Bạn không có quyền cập nhật khóa học này.');
     }
+
+    // Admin sửa khóa của giáo viên: giữ nguyên chủ khóa, không chuyển sang tên
+    // admin — nếu không giáo viên mất quyền quản lý khóa của chính mình.
+    if (existingCourse?.teacher_id) {
+      payload.teacher_id = existingCourse.teacher_id;
+    }
   }
 
   if (!existingCourseId) {
