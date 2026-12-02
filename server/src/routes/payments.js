@@ -119,6 +119,41 @@ function getPgExtra(req, order, courseId, amount = order?.amount) {
 }
 
 /**
+ * Đơn đang chờ được dùng lại khi học viên bấm mua lại — nhưng giá có thể đã đổi
+ * kể từ lúc tạo đơn. Ghi giá mới lên đúng các dòng lệch giá, GIỮ mã chuyển
+ * khoản để QR học viên đã lưu vẫn khớp đơn. `lines`: [{ id: courseId, amount }].
+ * Trả về các dòng sau khi cập nhật (hoặc { error }).
+ */
+export async function syncPendingAmounts(rows, lines) {
+  const priceByCourse = new Map(lines.map((line) => [line.id, Number(line.amount || 0)]));
+  const stale = rows.filter(
+    (row) => priceByCourse.has(row.course_id) && Number(row.amount || 0) !== priceByCourse.get(row.course_id)
+  );
+
+  for (const row of stale) {
+    const { error } = await supabaseAdmin
+      .from('orders')
+      .update({ amount: priceByCourse.get(row.course_id) })
+      .eq('id', row.id)
+      .eq('status', 'pending');
+    if (error) return { error };
+  }
+
+  return {
+    rows: rows.map((row) =>
+      priceByCourse.has(row.course_id) ? { ...row, amount: priceByCourse.get(row.course_id) } : row
+    )
+  };
+}
+
+export function courseSetSignature(rows) {
+  return rows
+    .map((row) => `${row.course_id ?? row.id}:${row.with_tutoring ?? row.withTutoring ? 1 : 0}`)
+    .sort()
+    .join('|');
+}
+
+/**
  * Đơn mới cần một mã chuyển khoản chưa ai dùng. Mã bốc ngẫu nhiên nên vẫn có
  * xác suất đụng nhau — gặp lỗi unique thì bốc lại.
  */
@@ -231,10 +266,20 @@ router.post('/checkout', requireAuth, validate(['courseId']), async (req, res) =
         Boolean(order.with_tutoring) === withTutoring
     );
     if (pendingOrder) {
+      // Admin đổi giá sau khi đơn được tạo: đơn phải theo giá hiện tại.
+      const { rows, error: syncError } = await syncPendingAmounts(
+        [pendingOrder],
+        [{ id: courseId, amount: quote.amount }]
+      );
+      if (syncError) {
+        console.error('[POST /api/payments/checkout] cập nhật giá đơn chờ:', syncError.message);
+        return res.status(500).json({ message: 'Không thể tạo đơn hàng.' });
+      }
+      const reusedOrder = rows[0];
       return res.json({
         message: 'Đơn đang chờ chuyển khoản.',
         mode: 'reused',
-        ...toPaymentResponse(pendingOrder, getPgExtra(req, pendingOrder, courseId))
+        ...toPaymentResponse(reusedOrder, getPgExtra(req, reusedOrder, courseId))
       });
     }
 
@@ -368,12 +413,31 @@ router.post('/checkout-combo', requireAuth, validate(['comboId']), async (req, r
     );
     if (pendingLead) {
       const group = await loadOrderGroup(pendingLead);
-      const extra = comboExtra(group.filter((row) => row.status === 'pending'));
-      return res.json({
-        message: 'Đơn combo đang chờ chuyển khoản.',
-        mode: 'reused',
-        ...toPaymentResponse(pendingLead, { ...extra, ...getPgExtra(req, pendingLead, '', extra.amount) })
-      });
+      const pendingRows = group.filter((row) => row.status === 'pending');
+
+      if (courseSetSignature(pendingRows) === courseSetSignature(lines.map((line) => ({ ...line, withTutoring })))) {
+        // Cùng các khóa như lúc tạo đơn: giữ mã, chỉ cập nhật giá nếu admin đã đổi.
+        const { rows, error: syncError } = await syncPendingAmounts(pendingRows, lines);
+        if (syncError) {
+          console.error('[POST /api/payments/checkout-combo] cập nhật giá đơn chờ:', syncError.message);
+          return res.status(500).json({ message: 'Không thể tạo đơn hàng.' });
+        }
+        const extra = comboExtra(rows);
+        const lead = rows.find((row) => row.id === pendingLead.id) || pendingLead;
+        return res.json({
+          message: 'Đơn combo đang chờ chuyển khoản.',
+          mode: 'reused',
+          ...toPaymentResponse(lead, { ...extra, ...getPgExtra(req, lead, '', extra.amount) })
+        });
+      }
+
+      // Combo đã đổi danh sách khóa (thêm/bớt khóa, học viên mua lẻ thêm khóa):
+      // bỏ nhóm cũ để mã cũ không mở khóa theo danh sách cũ, rồi tạo nhóm mới.
+      await supabaseAdmin
+        .from('orders')
+        .update({ status: 'failed' })
+        .eq('combo_group', pendingLead.combo_group)
+        .eq('status', 'pending');
     }
 
     const comboGroup = randomUUID();
@@ -589,9 +653,20 @@ router.post('/checkout-cart', requireAuth, validate(['items']), async (req, res)
       const groups = new Map();
       (groupRows || []).forEach((row) => groups.set(row.combo_group, [...(groups.get(row.combo_group) || []), row]));
 
-      for (const group of groups.values()) {
-        const lead = group.find((row) => row.transfer_code);
-        if (lead && group.every((row) => row.status === 'pending') && cartSignature(group) === signature) {
+      // So theo danh sách khóa (không tính giá): giỏ giống hệt mà admin đã đổi giá
+      // thì cập nhật giá trên nhóm cũ, giữ mã — không đẻ thêm nhóm mới giá cũ vẫn trả được.
+      const courseSet = courseSetSignature(lines);
+      for (const oldGroup of groups.values()) {
+        const oldLead = oldGroup.find((row) => row.transfer_code);
+        if (oldLead && oldGroup.every((row) => row.status === 'pending') && courseSetSignature(oldGroup) === courseSet) {
+          const { rows: group, error: syncError } = cartSignature(oldGroup) === signature
+            ? { rows: oldGroup }
+            : await syncPendingAmounts(oldGroup, lines);
+          if (syncError) {
+            console.error('[POST /api/payments/checkout-cart] cập nhật giá đơn chờ:', syncError.message);
+            return res.status(500).json({ message: 'Không thể tạo đơn hàng.' });
+          }
+          const lead = group.find((row) => row.id === oldLead.id);
           return res.json({
             message: 'Đơn giỏ hàng đang chờ chuyển khoản.',
             mode: 'reused',
