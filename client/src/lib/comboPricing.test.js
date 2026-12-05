@@ -23,3 +23,18 @@ describe('comboPricing (client)', () => {
     expect(quote.amount).toBe(800000);
   });
 });
+
+describe('giá gốc combo (gạch ngang)', () => {
+  it('làm tròn lên đuôi 999.000 và luôn cao hơn giá bán', async () => {
+    const { comboOriginalPrice, discountPercent } = await import('./comboPricing');
+    expect(comboOriginalPrice(6398000, 6398000)).toBe(6999000);
+    expect(comboOriginalPrice(1800000, 1800000)).toBe(1999000);
+    expect(comboOriginalPrice(2999000, 2999000)).toBe(3999000);
+    expect(comboOriginalPrice(4000000, 3500000)).toBe(4999000);
+    expect(comboOriginalPrice(2500000, 2999000)).toBe(2999000);
+    expect(comboOriginalPrice(0, 1000000)).toBe(0);
+    expect(discountPercent(6398000, 6999000)).toBe(9);
+    expect(discountPercent(1800000, 1999000)).toBe(10);
+    expect(discountPercent(5000000, 5000000)).toBe(0);
+  });
+});

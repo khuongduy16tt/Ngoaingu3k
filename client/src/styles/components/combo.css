@@ -19,30 +19,49 @@
 .combo-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   min-width: 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.combo-card__media {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  background: var(--surface-muted, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+.combo-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.combo-card__count {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  padding: 3px 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary, #fff);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-heavy);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.combo-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  padding: var(--space-4);
 }
 
 .combo-card h3 {
   margin: 0;
   color: var(--text);
-}
-
-.combo-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.combo-card__saving {
-  padding: 0.3rem 0.7rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-success) 16%, transparent);
-  color: var(--color-success-text);
-  font-size: var(--fs-micro);
-  font-weight: var(--fw-heavy);
-  white-space: nowrap;
 }
 
 .combo-card__description {
@@ -51,54 +70,19 @@
   font-size: var(--fs-body-sm);
 }
 
-.combo-card__courses {
-  list-style: none;
+.combo-card__includes {
   margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-1);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-3);
-}
-
-.combo-card__courses li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
+  color: var(--text-secondary, var(--text));
   font-size: var(--fs-body-sm);
-}
-
-.combo-card__courses li a {
-  color: var(--text);
   font-weight: var(--fw-medium);
-  overflow-wrap: anywhere;
-}
-
-.combo-card__courses li span {
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.combo-card__courses li.is-owned span {
-  color: var(--color-success-text);
-  font-weight: var(--fw-bold);
 }
 
 .combo-card__price {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   margin-top: auto;
-}
-
-.combo-card__price s {
-  color: var(--muted);
-  font-size: var(--fs-body-sm);
-}
-
-.combo-card__price strong {
-  color: var(--text);
-  font-size: 28px;
-  line-height: var(--lh-tight);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
 }
 
 .combo-card__price small {
@@ -108,6 +92,9 @@
 
 .combo-card__actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .combo-card__actions .button {
@@ -116,6 +103,138 @@
 
 .combo-card__actions .marketplace-owned-tag {
   margin-left: 0;
+}
+
+/* Giá: giá gốc gạch ngang + nhãn -xx% ở trên, giá bán to ở dưới */
+.combo-price {
+  display: grid;
+  gap: 2px;
+}
+
+.combo-price__was {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.combo-price__was s {
+  color: var(--muted);
+  font-size: var(--fs-body-sm);
+}
+
+.combo-price__off {
+  padding: 1px 6px;
+  background: var(--color-primary);
+  color: var(--color-on-primary, #fff);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-heavy);
+}
+
+.combo-price__now {
+  color: var(--color-primary);
+  font-size: 26px;
+  line-height: var(--lh-tight);
+}
+
+/* Bảng báo giá (mở khi bấm Mua combo) */
+.combo-quote__panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: 0 !important;
+}
+
+.combo-quote__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.combo-quote__head h3 {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+
+.combo-quote__head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-body-sm);
+}
+
+.combo-quote__close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.combo-quote__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body-sm);
+}
+
+.combo-quote__table th,
+.combo-quote__table td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.combo-quote__table th {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+}
+
+.combo-quote__table th:last-child,
+.combo-quote__table td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: var(--space-3);
+}
+
+.combo-quote__table td a {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+.combo-quote__table tr.is-owned td:last-child {
+  color: var(--color-success-text);
+  font-weight: var(--fw-bold);
+}
+
+.combo-quote__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-3);
+  color: var(--text);
+  font-weight: var(--fw-bold);
+}
+
+.combo-quote__total .combo-price {
+  justify-items: end;
+}
+
+.combo-quote__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
+.combo-quote__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* Bảng quản trị combo */
@@ -201,4 +320,15 @@
 .package-picker__option:focus-within {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Thẻ khóa học (CoursesPage): thẻ đã mua không có khối chọn gói nên thấp hơn
+   thẻ bên cạnh; dồn phần giá + nút xuống đáy thay vì giãn hàng "xx chủ đề". */
+.marketplace-card .marketplace-card__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.marketplace-card .marketplace-card__footer {
+  margin-top: auto;
 }

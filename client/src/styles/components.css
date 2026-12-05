@@ -4808,6 +4808,10 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
+  /* Thẻ đã mua không có khối chọn gói nên hàng này được giãn cao thêm; không
+     dồn chiều cao vào nhãn (nhãn "20 chủ đề" từng bị kéo thành hình tròn). */
+  align-items: flex-start;
+  align-content: flex-start;
 }
 
 .marketplace-card__facts span,
