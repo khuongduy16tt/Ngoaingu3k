@@ -1,0 +1,658 @@
+{
+ "courses": [
+  {
+   "id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "slug": "hsk-5-tu-vung",
+   "title": "HSK 5 - Từ vựng",
+   "description": "Trọn bộ ngữ pháp HSK 5 qua 30 chủ đề video: phó từ, lượng từ, đại từ, liên từ, giới từ, bổ ngữ, câu chữ 把, câu bị động, câu phức và câu phản vấn.",
+   "price": 1100000,
+   "status": "published",
+   "teacher_id": "7ebc1dcf-8ade-47a2-94d0-0e296384d6c2",
+   "banner_url": "https://yhycvbjambzxdrgmxrhr.supabase.co/storage/v1/object/public/course-images/hsk-5-tu-vung/banner_1794288870041.webp",
+   "created_at": "2026-09-13T10:57:42.572904+00:00",
+   "updated_at": "2026-11-10T05:34:40.623+00:00",
+   "package_total_sessions": null,
+   "package_duration_months": null,
+   "tutoring_price": 1450000
+  },
+  {
+   "id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "slug": "hsk-5-ngu-phap",
+   "title": "HSK 5 - Ngữ pháp",
+   "description": "Trọn bộ ngữ pháp HSK 5 qua 30 chủ đề video: phó từ, lượng từ, đại từ, liên từ, giới từ, bổ ngữ, câu chữ 把, câu bị động, câu phức và câu phản vấn.",
+   "price": 1100000,
+   "status": "published",
+   "teacher_id": "7ebc1dcf-8ade-47a2-94d0-0e296384d6c2",
+   "banner_url": "https://yhycvbjambzxdrgmxrhr.supabase.co/storage/v1/object/public/course-images/hsk-5-ngu-phap/banner_1794288891943.webp",
+   "created_at": "2026-08-28T09:42:08.38116+00:00",
+   "updated_at": "2026-11-10T05:35:02.063+00:00",
+   "package_total_sessions": null,
+   "package_duration_months": null,
+   "tutoring_price": 1450000
+  }
+ ],
+ "chapters": [
+  {
+   "id": "a2407ec9-3c3c-4646-a419-cd155b7546fc",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 2：Phó từ 赶快",
+   "position": 2,
+   "created_at": "2026-08-28T09:42:11.2252+00:00"
+  },
+  {
+   "id": "5cff1dd2-ec50-4493-8c53-71c053f4a1c1",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 9：Đại từ \"某\", đại từ \"各自\", đại từ \"彼此\".",
+   "position": 9,
+   "created_at": "2026-08-28T09:42:17.718274+00:00"
+  },
+  {
+   "id": "5f33df46-17e2-457e-b9c2-d8512341e4ed",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 10: Bổ ngữ xu hướng",
+   "position": 10,
+   "created_at": "2026-08-28T09:42:18.433823+00:00"
+  },
+  {
+   "id": "84fb12ca-caca-422b-b494-c805b426cf09",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 12: 4 từ đặc biệt 甲、乙、丙、丁; liên từ “万一”；phó từ “至今”；động từ/phó từ/danh từ “分别”",
+   "position": 12,
+   "created_at": "2026-08-28T09:42:20.304072+00:00"
+  },
+  {
+   "id": "9d101205-84ed-462b-88e5-29baff5c09a9",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 20: Cặp từ \"多亏\" & \"幸亏\"; phó từ \"反正\", động từ/phó từ \"即\"",
+   "position": 20,
+   "created_at": "2026-08-28T09:42:26.874005+00:00"
+  },
+  {
+   "id": "50eb9c61-0a8e-4066-b73a-791218a7a5fb",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 22: Câu phản vấn (Câu hỏi tu từ)",
+   "position": 22,
+   "created_at": "2026-08-28T09:42:28.76182+00:00"
+  },
+  {
+   "id": "dc4939ee-abb0-4dbe-a95e-41a5ca375a4b",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 31",
+   "position": 31,
+   "created_at": "2026-09-13T11:03:51.320929+00:00"
+  },
+  {
+   "id": "b87bea78-8094-4056-b69d-fc5eb36e6516",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 30: Các từ 来，直，似的 và bổ ngữ",
+   "position": 30,
+   "created_at": "2026-08-28T09:42:35.826042+00:00"
+  },
+  {
+   "id": "58b1c604-00fe-4eca-a3a9-623fc510d8a5",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 3：Lượng từ 片、根、堆",
+   "position": 3,
+   "created_at": "2026-08-28T09:42:12.020913+00:00"
+  },
+  {
+   "id": "7e6a27a3-c4ca-4e2d-951b-25a574b0bff0",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 11: Liên từ/Giới từ: 除非 và Câu phức điều kiện",
+   "position": 11,
+   "created_at": "2026-08-28T09:42:19.149697+00:00"
+  },
+  {
+   "id": "6bfc79ec-6108-4ffd-8905-a7fadc6ea325",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 13: Ngữ pháp 之一，何况，可见，以",
+   "position": 13,
+   "created_at": "2026-08-28T09:42:21.462622+00:00"
+  },
+  {
+   "id": "eee51389-6e82-47a5-972f-e1cfbd8617f5",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 21: Động từ/Giới từ: 至于; Giới từ: 沿着; Giới từ: 顺着; Động từ/Giới từ: 凭",
+   "position": 21,
+   "created_at": "2026-08-28T09:42:28.041935+00:00"
+  },
+  {
+   "id": "49d45e2a-87da-47d4-974b-dd444914e7f1",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 23：Động từ/Phó từ: 难怪 Nánguài; Phó từ: 从此 Cóngcǐ; Phó từ: 总算 Zǒngsuàn; Phó từ:尽量 Jǐnliàng",
+   "position": 23,
+   "created_at": "2026-08-28T09:42:29.469742+00:00"
+  },
+  {
+   "id": "fc707a0a-283b-48b2-af16-0d642f07a779",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 32",
+   "position": 32,
+   "created_at": "2026-09-13T11:05:02.083324+00:00"
+  },
+  {
+   "id": "ce69d0dc-88ea-4da8-a649-78096a3fc31d",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 4: Đại từ 如何",
+   "position": 4,
+   "created_at": "2026-08-28T09:42:13.242786+00:00"
+  },
+  {
+   "id": "237480c0-0e4d-4e52-91d2-6cae0619a545",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 14: Tính từ/ Phó từ“干脆”、Câu “而……则……”、Liên từ “从而”。",
+   "position": 14,
+   "created_at": "2026-08-28T09:42:22.176417+00:00"
+  },
+  {
+   "id": "f9862bda-bba8-4807-8c93-2187ed066f17",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 17: Liên từ \"因而\"; Động từ \"算\"; Câu phức lựa chọn (要不, 要不然, 否则, 不然的话...)",
+   "position": 17,
+   "created_at": "2026-08-28T09:42:24.33419+00:00"
+  },
+  {
+   "id": "732fe53e-f15a-4131-bed9-0e7938e21ad1",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chương 33",
+   "position": 33,
+   "created_at": "2026-09-13T11:07:18.323179+00:00"
+  },
+  {
+   "id": "74d36b85-9336-4489-9525-5399f16f6231",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 24: Giới từ 趁, Động từ/Giới từ 替, Giới từ 自从",
+   "position": 24,
+   "created_at": "2026-08-28T09:42:30.182372+00:00"
+  },
+  {
+   "id": "24773986-3384-44dc-a176-d05900371639",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 27: Các cách sử dụng của từ \"所\"",
+   "position": 27,
+   "created_at": "2026-08-28T09:42:32.349744+00:00"
+  },
+  {
+   "id": "87e6b76b-2fc7-45a1-a014-f53d78318f0f",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 5：Động từ 靠",
+   "position": 5,
+   "created_at": "2026-08-28T09:42:13.985792+00:00"
+  },
+  {
+   "id": "459b168c-3cb6-49d4-9c53-5827dfb3add8",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 15: 3 mẫu câu 非……才; 再……也; 不……也",
+   "position": 15,
+   "created_at": "2026-08-28T09:42:22.905898+00:00"
+  },
+  {
+   "id": "2d51b100-d1b0-4976-90e6-b29656191821",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 19: Giới từ \"于\", tính từ/phó từ \"纷纷\", phó từ \"逐渐\"",
+   "position": 19,
+   "created_at": "2026-08-28T09:42:26.171018+00:00"
+  },
+  {
+   "id": "6043d888-5078-4e85-8007-ce5dd81d60db",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 25: Ngữ pháp các từ 一致、尽快、偶然",
+   "position": 25,
+   "created_at": "2026-08-28T09:42:30.912228+00:00"
+  },
+  {
+   "id": "0833fea2-2906-433c-b1d1-1c4af151bd6f",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 29: Bổ ngữ với 个，非，插入语",
+   "position": 29,
+   "created_at": "2026-08-28T09:42:35.112424+00:00"
+  },
+  {
+   "id": "dbe43034-c255-4acd-bbf7-f0e67a657861",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 1",
+   "position": 1,
+   "created_at": "2026-09-13T10:57:43.081884+00:00"
+  },
+  {
+   "id": "c7272fb1-8ef4-464c-8aa0-5bc5148d0de6",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 3",
+   "position": 3,
+   "created_at": "2026-09-13T10:57:46.574249+00:00"
+  },
+  {
+   "id": "2ed7d500-a8fa-4135-a801-4e0f0b065830",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chương 34",
+   "position": 34,
+   "created_at": "2026-09-13T11:07:19.004055+00:00"
+  },
+  {
+   "id": "f9dcbb5c-83d9-41a0-9594-6dd2c6776ef7",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 1: Phó từ 迟早",
+   "position": 1,
+   "created_at": "2026-08-28T09:42:09.333351+00:00"
+  },
+  {
+   "id": "f8651dda-7a04-42dc-a295-3fe67d946f27",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 6：Liên từ 以及",
+   "position": 6,
+   "created_at": "2026-08-28T09:42:15.120716+00:00"
+  },
+  {
+   "id": "734c3ae8-6742-4800-9801-03de07b29654",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 16: Động từ + 起; Động từ + 过; Động từ + 开; Cấu trúc: ..来...去",
+   "position": 16,
+   "created_at": "2026-08-28T09:42:23.624545+00:00"
+  },
+  {
+   "id": "14ddd523-ea32-4121-a164-5ee139de2f77",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 26: Động từ/Phó từ 无意；Phó từ 简直 và Đại từ 其余",
+   "position": 26,
+   "created_at": "2026-08-28T09:42:31.60599+00:00"
+  },
+  {
+   "id": "a317e61d-e63d-4e18-95aa-a5d85b7ee4fd",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 2",
+   "position": 2,
+   "created_at": "2026-09-13T10:57:45.278383+00:00"
+  },
+  {
+   "id": "ae4ae7a5-3436-4cb6-a6da-2434db28d38a",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 4",
+   "position": 4,
+   "created_at": "2026-09-13T10:57:47.877746+00:00"
+  },
+  {
+   "id": "4a981719-59f9-4c28-a2f6-739d4e8d47e8",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 6",
+   "position": 6,
+   "created_at": "2026-09-13T10:57:50.147089+00:00"
+  },
+  {
+   "id": "894ccf94-825e-426c-900f-8434fb0ab687",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 8",
+   "position": 8,
+   "created_at": "2026-09-13T10:57:51.964105+00:00"
+  },
+  {
+   "id": "a4d70ac9-b5dd-46c4-9f6a-135f47a198cf",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 10",
+   "position": 10,
+   "created_at": "2026-09-13T10:57:53.746364+00:00"
+  },
+  {
+   "id": "f65c2a17-8d2d-4e67-b419-b8b96a01f6e9",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 12",
+   "position": 12,
+   "created_at": "2026-09-13T10:57:55.514546+00:00"
+  },
+  {
+   "id": "e7fd4549-83ad-4fd3-9112-0908110e4308",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 14",
+   "position": 14,
+   "created_at": "2026-09-13T10:57:57.317164+00:00"
+  },
+  {
+   "id": "3343cb2a-d8a8-4c59-a0bb-346af6f4b46a",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 16",
+   "position": 16,
+   "created_at": "2026-09-13T10:57:59.513293+00:00"
+  },
+  {
+   "id": "9d161bdd-3501-4b9d-ac09-2c898fc9821b",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 18",
+   "position": 18,
+   "created_at": "2026-09-13T10:58:02.696228+00:00"
+  },
+  {
+   "id": "828dddf1-1c29-440c-9f8e-8dff723f6ac2",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 20",
+   "position": 20,
+   "created_at": "2026-09-13T10:58:04.476699+00:00"
+  },
+  {
+   "id": "76509bba-1aae-4b07-a85e-a21dba372813",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 22",
+   "position": 22,
+   "created_at": "2026-09-13T10:58:06.60158+00:00"
+  },
+  {
+   "id": "bb6474cc-1c98-4c5d-8487-30f46b01b699",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 24",
+   "position": 24,
+   "created_at": "2026-09-13T10:58:08.338505+00:00"
+  },
+  {
+   "id": "68a62033-a3a5-472b-9156-ad28e3fcd076",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 26",
+   "position": 26,
+   "created_at": "2026-09-13T10:58:10.145651+00:00"
+  },
+  {
+   "id": "577baedb-63a5-475c-8d76-c1cc2081ad19",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 28",
+   "position": 28,
+   "created_at": "2026-09-13T10:58:11.923903+00:00"
+  },
+  {
+   "id": "2f837e90-6446-40a3-8377-8b385404016a",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 30",
+   "position": 30,
+   "created_at": "2026-09-13T10:58:13.740593+00:00"
+  },
+  {
+   "id": "8a1217c1-f2f8-4fdd-8419-a3195b28e6e8",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 7：Các câu phức lựa chọn",
+   "position": 7,
+   "created_at": "2026-08-28T09:42:16.281957+00:00"
+  },
+  {
+   "id": "08383b81-e3cb-4d3d-a50f-3fc7f5c24dad",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 8: Câu chữ \"把\", Câu bị động với \"给\", Lượng từ 顶， 支",
+   "position": 8,
+   "created_at": "2026-08-28T09:42:17.007129+00:00"
+  },
+  {
+   "id": "fab975a8-e790-43dd-a078-6cf05c4127bf",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 18: Phó từ \"再三\", liên từ \"此外\", bổ ngữ khả năng với \"过\"và \"起\"",
+   "position": 18,
+   "created_at": "2026-08-28T09:42:25.457263+00:00"
+  },
+  {
+   "id": "fe1640a5-734d-476c-998f-5d543b5cd71a",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "title": "Chủ đề 28: Động từ/Phó từ 瞎, Tính từ/Phó từ 硬, Phó từ 毕竟",
+   "position": 28,
+   "created_at": "2026-08-28T09:42:33.51236+00:00"
+  },
+  {
+   "id": "141f045d-949f-42d2-ab5a-dc9afb1ec454",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 5",
+   "position": 5,
+   "created_at": "2026-09-13T10:57:49.193198+00:00"
+  },
+  {
+   "id": "30719447-ddb9-4d9d-a5bc-fcab3bb9cb99",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 7",
+   "position": 7,
+   "created_at": "2026-09-13T10:57:51.081037+00:00"
+  },
+  {
+   "id": "99fc0c8d-8a1c-4f91-8b71-1ea42f4a6dc0",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 9",
+   "position": 9,
+   "created_at": "2026-09-13T10:57:52.848288+00:00"
+  },
+  {
+   "id": "b17c84ff-6af5-4a49-803b-04e300ad4440",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 11",
+   "position": 11,
+   "created_at": "2026-09-13T10:57:54.642305+00:00"
+  },
+  {
+   "id": "4cb9898d-c9ee-4587-abec-2885345bea60",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 13",
+   "position": 13,
+   "created_at": "2026-09-13T10:57:56.392658+00:00"
+  },
+  {
+   "id": "fe91c745-4f17-465a-bbe7-98878c5e5c6a",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 15",
+   "position": 15,
+   "created_at": "2026-09-13T10:57:58.63618+00:00"
+  },
+  {
+   "id": "c722be7f-50e6-479a-8642-a4357e8db233",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 17",
+   "position": 17,
+   "created_at": "2026-09-13T10:58:00.660406+00:00"
+  },
+  {
+   "id": "205ba101-2092-4404-b2d7-dab299d55f9f",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 19",
+   "position": 19,
+   "created_at": "2026-09-13T10:58:03.594849+00:00"
+  },
+  {
+   "id": "b96106f4-ab70-4ee5-be90-39ed8a071590",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 21",
+   "position": 21,
+   "created_at": "2026-09-13T10:58:05.510243+00:00"
+  },
+  {
+   "id": "54d222d6-df17-4329-bd1a-a485eb30b86f",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 23",
+   "position": 23,
+   "created_at": "2026-09-13T10:58:07.465101+00:00"
+  },
+  {
+   "id": "f7ea52f1-e28f-4f3e-8438-8c40b52d5acf",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 25",
+   "position": 25,
+   "created_at": "2026-09-13T10:58:09.205805+00:00"
+  },
+  {
+   "id": "4f9eb653-2a45-4e37-ad7c-7a0d2193b6a1",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 27",
+   "position": 27,
+   "created_at": "2026-09-13T10:58:11.051509+00:00"
+  },
+  {
+   "id": "fcf5f35c-c7db-4bf5-870d-c99535dbe02b",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "Chủ đề 29",
+   "position": 29,
+   "created_at": "2026-09-13T10:58:12.830588+00:00"
+  }
+ ],
+ "flashcard_sets": [
+  {
+   "id": "23adcf89-0672-44a0-8e80-314eb0cca576",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 15"
+  },
+  {
+   "id": "3c3d4298-58ca-4e62-b490-81a70bfa1222",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 16"
+  },
+  {
+   "id": "d90e373b-b2a9-472c-8fc7-76a17e028a0c",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 17"
+  },
+  {
+   "id": "fd6b203a-e1b3-432b-b41d-6563b0271d90",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 18"
+  },
+  {
+   "id": "c0d26ac9-f9c4-4a73-bc1b-a93ede6fe53b",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 19"
+  },
+  {
+   "id": "3e58751d-c292-4f98-ba83-1d37c6b96215",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 20"
+  },
+  {
+   "id": "f6d8196d-c560-44d4-b61a-2b5985da3759",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 21"
+  },
+  {
+   "id": "0180b1f8-34f2-4833-a711-c0dd6ac3ce73",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 22"
+  },
+  {
+   "id": "18b06f7a-f927-4ac6-9cb0-e3ef851747a6",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 23"
+  },
+  {
+   "id": "36e808ed-adf1-41ec-b543-50b94483be8f",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 24"
+  },
+  {
+   "id": "8cef989a-a847-4226-8106-5daec994f7ca",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 25"
+  },
+  {
+   "id": "8eca964d-66d1-4667-9b06-59cff77df040",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 26"
+  },
+  {
+   "id": "a408a072-313a-4d5d-84d2-de2e5ccb8cf8",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 27"
+  },
+  {
+   "id": "ff9a6102-b9b2-4b72-b324-d411a3f494d6",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 28"
+  },
+  {
+   "id": "91d9cc89-d922-410d-b778-602e505526d5",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 29"
+  },
+  {
+   "id": "2bb6e4fb-18e9-494a-99ff-6dc4358dc10d",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 30"
+  },
+  {
+   "id": "45a98e40-678e-4a35-8171-c00c912bfcfe",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 31"
+  },
+  {
+   "id": "dd226bb6-3515-4abc-a6ba-b0eebdd6c21d",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 32"
+  },
+  {
+   "id": "f8b6e8a0-6c49-456c-ba21-1f14b373af92",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 33"
+  },
+  {
+   "id": "535707ae-b1a3-4e3d-b548-1f9829cdc8e3",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 34"
+  },
+  {
+   "id": "595b0fe4-d14d-4900-81c1-89d0ad5be64a",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 1"
+  },
+  {
+   "id": "98bde7a4-393e-4865-811a-2f00055c0bb5",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 2"
+  },
+  {
+   "id": "84a655b7-c79e-418e-9efb-b2f3565b28d3",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 3"
+  },
+  {
+   "id": "bd5632c7-cd89-400f-9b3e-4285ed6d5072",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 4"
+  },
+  {
+   "id": "76264fc6-5053-4397-af01-9c4974f10b37",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 5"
+  },
+  {
+   "id": "2d33414c-6238-4df0-894f-589ac72c6aad",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 6"
+  },
+  {
+   "id": "d0a8fa8a-b94a-4b2d-9e3b-4798466907b3",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 7"
+  },
+  {
+   "id": "880d1ada-58da-4146-8b5b-17754dd832e3",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 8"
+  },
+  {
+   "id": "c8865da3-0697-429f-94aa-595fd62eaabe",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 10"
+  },
+  {
+   "id": "d06be253-eba9-4544-95cc-ef5ff477c293",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 11"
+  },
+  {
+   "id": "09b1e97b-272b-4c65-9c74-04238ec4ae25",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 12"
+  },
+  {
+   "id": "f0abaeae-4b53-4676-b35f-7c525bc6e2fd",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "title": "HSK 5 - Chủ đề 13"
+  }
+ ],
+ "combo_items": [
+  {
+   "combo_id": "0297650d-9cfa-40bd-8c1a-d77304752c04",
+   "course_id": "4f5b1c6f-4bb0-45f2-b4c4-23943233e831",
+   "position": 4
+  },
+  {
+   "combo_id": "0297650d-9cfa-40bd-8c1a-d77304752c04",
+   "course_id": "4a1b7160-444e-4685-af87-a62420ac821a",
+   "position": 5
+  }
+ ]
+}
