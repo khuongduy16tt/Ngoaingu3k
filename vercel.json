@@ -33,6 +33,18 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/courses/hsk-5-ngu-phap",
+      "destination": "/courses/hsk-5",
+      "permanent": true
+    },
+    {
+      "source": "/courses/hsk-5-tu-vung",
+      "destination": "/courses/hsk-5",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
