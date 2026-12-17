@@ -165,9 +165,9 @@ export function ConsultationPopup() {
               <div className="free100__fallback">
                 <span className="free100__tag">Chương trình đặc biệt</span>
                 <strong className="free100__title">
-                  Học ngoại ngữ
+                  <span className="free100__nowrap">Học ngoại ngữ</span>
                   <br />
-                  miễn phí <span>100%</span>
+                  <span className="free100__nowrap">miễn phí <span>100%</span></span>
                 </strong>
                 <span className="free100__sub">Tiếng Anh · Tiếng Trung</span>
               </div>
@@ -180,12 +180,14 @@ export function ConsultationPopup() {
 
         {step === 'info' ? (
           <div className="free100__info">
-            <h2>Học ngoại ngữ hoàn tiền 100%</h2>
+            <h2>
+              <span className="free100__nowrap">Học ngoại ngữ</span> <span className="free100__nowrap">hoàn tiền 100%</span>
+            </h2>
             <p className="consult-popup__lead">Hoàn lại toàn bộ học phí khi bạn:</p>
             <ol className="free100__rules">
               <li>Tham gia đủ 90% số buổi học</li>
               <li>Học đủ 90% thời lượng mỗi bài học</li>
-              <li>Làm bài tập đầy đủ</li>
+              <li>Hoàn thành 90% bài tập</li>
               <li>Đạt chuẩn đầu ra</li>
             </ol>
             <button type="button" className="button free100__cta" onClick={() => setStep('form')}>

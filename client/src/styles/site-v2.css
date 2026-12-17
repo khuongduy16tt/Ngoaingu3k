@@ -1234,3 +1234,18 @@ body .consult-popup .free100__cta {
 .free100__sub {
   font-size: clamp(0.9rem, 3.2cqw, 1.2rem);
 }
+
+/* Giữ cụm "Học ngoại ngữ" trên cùng một dòng (không để chữ "ngữ" rơi xuống). */
+.free100__nowrap {
+  white-space: nowrap;
+}
+
+.free100__title span.free100__nowrap {
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  body .consult-popup .free100 h2 {
+    font-size: clamp(1.3rem, 6vw, 1.6rem);
+  }
+}
