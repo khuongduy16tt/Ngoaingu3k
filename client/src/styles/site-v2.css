@@ -1306,3 +1306,20 @@ body .consult-popup .free100 .consult-program legend {
     row-gap: 0.3rem;
   }
 }
+
+/* Điện thoại: popup miễn phí 100% rút gọn lựa chọn thành "IELTS" / "HSK" để
+   "Bạn muốn học" và 2 nút nằm cùng 1 dòng (tên đầy đủ vẫn đọc được cho trình đọc màn hình). */
+@media (max-width: 480px) {
+  body .consult-popup .free100 .consult-program {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  body .consult-popup .free100 .consult-program__option {
+    font-size: 0;
+  }
+
+  body .consult-popup .free100 .consult-program__option::after {
+    content: attr(data-short);
+    font-size: 0.95rem;
+  }
+}

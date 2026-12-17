@@ -89,7 +89,7 @@ export function ConsultationForm({ className = '', onSuccess, source, needs, sub
           <legend>Bạn muốn học</legend>
           <div className="consult-program__options">
             {['IELTS', 'HSK'].map((program) => (
-              <label key={program} className={`consult-program__option ${values.program === program ? 'is-selected' : ''}`}>
+              <label key={program} data-short={program} className={`consult-program__option ${values.program === program ? 'is-selected' : ''}`}>
                 <input
                   type="radio"
                   name="consult-program"
