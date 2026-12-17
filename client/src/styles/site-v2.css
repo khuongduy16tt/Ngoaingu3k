@@ -1249,3 +1249,29 @@ body .consult-popup .free100__cta {
     font-size: clamp(1.3rem, 6vw, 1.6rem);
   }
 }
+
+/* Banner ngang 3:2 (khớp ảnh ngang 1536x1024 của ChatGPT) cho cân đối, bớt
+   chiều dài popup. */
+body .consult-popup .consult-popup__card.free100--banner {
+  width: min(760px, 100%, calc((100dvh - 11rem) * 1.5));
+}
+
+.free100__image,
+.free100__fallback,
+.free100__fallback:where(*) {
+  aspect-ratio: 3 / 2;
+}
+
+.free100__fallback,
+.free100__fallback:where(*) {
+  padding: 6cqw 7cqw;
+  gap: 2.5cqw;
+}
+
+.free100__title {
+  font-size: clamp(1.6rem, 8.5cqw, 4rem);
+}
+
+.free100__banner .free100__cta {
+  margin: 0.9rem 1.25rem 1rem;
+}

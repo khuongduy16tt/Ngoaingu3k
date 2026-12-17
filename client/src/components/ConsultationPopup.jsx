@@ -8,7 +8,7 @@ export const POPUP_SCROLL_TRIGGER_RATIO = 0.3;
 export const POPUP_SESSION_KEY = 'ngoaingu3k-free100-popup-shown';
 export const FREE100_SUBMITTED_KEY = 'ngoaingu3k-free100-submitted';
 // Popup "Học ngoại ngữ miễn phí 100%": ảnh → thông tin chương trình → form.
-// Ảnh banner đặt tại client/public/images/home/popup-mien-phi-100.webp; nếu thiếu
+// Ảnh banner NGANG 3:2 (vd. 1536x1024) đặt tại client/public/images/home/popup-mien-phi-100.webp; nếu thiếu
 // ảnh thì hiện banner dựng bằng chữ thay thế.
 export const FREE100_BANNER_SRC = '/images/home/popup-mien-phi-100.webp';
 export const FREE100_SOURCE = 'Tham gia khóa 100%';
@@ -157,8 +157,8 @@ export function ConsultationPopup() {
                 className="free100__image"
                 src={FREE100_BANNER_SRC}
                 alt="Học ngoại ngữ miễn phí 100%"
-                width="840"
-                height="840"
+                width="1536"
+                height="1024"
                 onError={() => setImageOk(false)}
               />
             ) : (
