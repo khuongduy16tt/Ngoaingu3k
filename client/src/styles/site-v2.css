@@ -1019,3 +1019,192 @@ body .consult-popup .hero__consult-message {
     white-space: nowrap;
   }
 }
+
+/* ── Popup "Học ngoại ngữ miễn phí 100%" (trang chủ): ảnh banner → thông tin
+   chương trình hoàn tiền → form. Phẳng, không gradient. ── */
+body .consult-popup .consult-popup__card.free100--banner {
+  width: min(440px, 100%);
+  padding: 0;
+  overflow: hidden;
+}
+
+body .consult-popup .free100--banner .consult-popup__close {
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.free100__banner {
+  display: flex;
+  flex-direction: column;
+}
+
+.free100__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.free100__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 300px;
+  padding: 2.5rem 1.75rem 2rem;
+  background: var(--brand-primary, #14223f);
+  color: #fff;
+}
+
+.free100__tag {
+  padding: 0.3rem 0.6rem;
+  background: #ffd23f;
+  color: #14223f;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.free100__title {
+  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.free100__title span {
+  color: #ffd23f;
+}
+
+.free100__sub {
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+body .consult-popup .free100__cta {
+  min-height: 48px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+
+.free100__banner .free100__cta {
+  margin: 1rem 1.25rem 1.25rem;
+  width: auto !important;
+}
+
+.free100__rules {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: free100;
+}
+
+.free100__rules li {
+  position: relative;
+  padding: 0.75rem 0.9rem 0.75rem 3rem;
+  border: 1px solid var(--hv-border);
+  background: var(--hv-green-soft);
+  color: var(--hv-ink);
+  font-weight: 600;
+  counter-increment: free100;
+}
+
+.free100__rules li::before {
+  content: counter(free100);
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--hv-green);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .free100__fallback {
+    min-height: 240px;
+    padding: 2.25rem 1.25rem 1.5rem;
+  }
+}
+
+/* Popup miễn phí 100%: phóng to cho nổi bật (to gần hết màn hình). */
+body .consult-popup .consult-popup__card.free100 {
+  width: min(680px, 100%);
+  padding: 2rem 2rem 2.25rem;
+}
+
+body .consult-popup .consult-popup__card.free100--banner {
+  /* Ảnh vuông + nút bên dưới phải vừa chiều cao màn hình. */
+  width: min(760px, 100%, calc(100dvh - 11rem));
+  padding: 0;
+}
+
+body .consult-popup .free100 h2 {
+  font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+  text-transform: uppercase;
+}
+
+body .consult-popup .free100 .consult-popup__lead {
+  font-size: 1.1rem;
+}
+
+.free100__rules li {
+  padding: 1rem 1rem 1rem 3.6rem;
+  font-size: 1.15rem;
+}
+
+.free100__rules li::before {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+}
+
+body .consult-popup .free100__cta {
+  min-height: 56px;
+  font-size: 1.15rem;
+}
+
+.free100__fallback {
+  min-height: min(520px, calc(100dvh - 18rem));
+  padding: 3rem 2.25rem;
+  gap: 1rem;
+}
+
+.free100__title {
+  font-size: clamp(2.2rem, 8vw, 4.2rem);
+}
+
+.free100__tag {
+  font-size: 0.95rem;
+}
+
+.free100__sub {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 640px) {
+  body .consult-popup .consult-popup__card.free100 {
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+
+  body .consult-popup .consult-popup__card.free100--banner {
+    width: 100%;
+    padding: 0;
+  }
+
+  .free100__fallback {
+    min-height: 320px;
+  }
+}

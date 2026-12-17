@@ -6,7 +6,8 @@ const router = Router();
 const PHONE_PATTERN = /^[0-9+\s-]{8,15}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Nguồn được ghi vào cột "Nguồn" của Google Sheet (mặc định: form tư vấn trang chủ).
-const ALLOWED_SOURCES = ['homepage-hero', 'test-trinh-do'];
+// 'Tham gia khóa 100%': popup "Học ngoại ngữ miễn phí 100%" ở trang chủ.
+const ALLOWED_SOURCES = ['homepage-hero', 'test-trinh-do', 'Tham gia khóa 100%'];
 
 /**
  * POST /api/leads/consultation
