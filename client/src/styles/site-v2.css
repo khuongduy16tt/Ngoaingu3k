@@ -1275,3 +1275,34 @@ body .consult-popup .consult-popup__card.free100--banner {
 .free100__banner .free100__cta {
   margin: 0.9rem 1.25rem 1rem;
 }
+
+/* Popup miễn phí 100%: nằm chính giữa màn hình (bỏ phần đệm trên dành cho thanh menu). */
+body .consult-popup:has(.free100) {
+  align-items: center;
+  padding: 1rem;
+}
+
+body .consult-popup .consult-popup__card.free100 {
+  margin: auto;
+}
+
+/* "Bạn muốn học" + 2 lựa chọn trên cùng 1 dòng. */
+body .consult-popup .free100 .consult-program {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+body .consult-popup .free100 .consult-program legend {
+  float: left;
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  body .consult-popup .free100 .consult-program {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+}
