@@ -1208,3 +1208,29 @@ body .consult-popup .free100__cta {
     min-height: 320px;
   }
 }
+
+/* Banner chữ thay ảnh: luôn vuông như ảnh, chữ co theo bề rộng khung để nút
+   "Tìm hiểu thêm" không bị đẩy ra ngoài màn hình (laptop màn thấp). */
+.free100__banner {
+  container-type: inline-size;
+}
+
+.free100__fallback,
+.free100__fallback:where(*) {
+  min-height: 0 !important;
+  aspect-ratio: 1 / 1;
+  padding: 8cqw 7cqw;
+  gap: 3cqw;
+}
+
+.free100__title {
+  font-size: clamp(1.6rem, 10cqw, 4.2rem);
+}
+
+.free100__tag {
+  font-size: clamp(0.75rem, 2.4cqw, 0.95rem);
+}
+
+.free100__sub {
+  font-size: clamp(0.9rem, 3.2cqw, 1.2rem);
+}
