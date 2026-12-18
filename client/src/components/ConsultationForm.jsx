@@ -17,7 +17,8 @@ const emptyConsultForm = { fullName: '', phone: '', email: '', program: '', need
 // Shared by the homepage hero section and the site-wide consultation banner —
 // same fields/validation/submit flow wherever it's rendered.
 // source/needs/submitLabel: tuỳ chọn, để popup "Học miễn phí 100%" ghi nhãn riêng vào sheet.
-export function ConsultationForm({ className = '', onSuccess, source, needs, submitLabel = 'Nhận lộ trình miễn phí' } = {}) {
+// extraAction: nút/link phụ đặt cạnh nút gửi (không gửi form).
+export function ConsultationForm({ className = '', onSuccess, source, needs, submitLabel = 'Nhận lộ trình miễn phí', extraAction = null } = {}) {
   const [values, setValues] = useState(emptyConsultForm);
   const [status, setStatus] = useState('idle');
   const [message, setMessage] = useState('');
@@ -115,7 +116,12 @@ export function ConsultationForm({ className = '', onSuccess, source, needs, sub
         </div>
       ) : null}
 
-      <button type="submit" className="button auth-submit" disabled={status === 'submitting'}>
+      {extraAction}
+      <button
+        type="submit"
+        className={`button auth-submit ${extraAction ? 'button--outline' : ''}`.trim()}
+        disabled={status === 'submitting'}
+      >
         {status === 'submitting' ? 'Đang gửi...' : submitLabel}
       </button>
     </form>

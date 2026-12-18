@@ -1323,3 +1323,17 @@ body .consult-popup .free100 .consult-program legend {
     font-size: 0.95rem;
   }
 }
+
+/* Bước form: 2 nút "Đăng ký ngay" / "Liên hệ tư vấn" cùng cỡ; bước cảm ơn có số điện thoại. */
+body .consult-popup .free100 .auth-submit {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.free100__phone-label {
+  margin: 0 0 0.6rem;
+  color: var(--hv-ink);
+  font-weight: 600;
+}

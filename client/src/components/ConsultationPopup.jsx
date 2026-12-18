@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { contact } from '../config/contact';
 import { ConsultationForm } from './ConsultationForm';
 
-const AUTO_CLOSE_AFTER_SUCCESS_MS = 1500;
 export const POPUP_TIME_TRIGGER_MS = 0;
 export const POPUP_SCROLL_TRIGGER_RATIO = 0.3;
 // Khoá riêng cho popup miễn phí 100% (không dùng chung khoá popup cũ).
 export const POPUP_SESSION_KEY = 'ngoaingu3k-free100-popup-shown';
 export const FREE100_SUBMITTED_KEY = 'ngoaingu3k-free100-submitted';
-// Popup "Học ngoại ngữ miễn phí 100%": ảnh → thông tin chương trình → form.
+// Popup "Học ngoại ngữ miễn phí 100%": ảnh → thông tin chương trình → form
+// (Đăng ký ngay → trang khóa học · Liên hệ tư vấn → gửi form) → lời cảm ơn + số điện thoại.
 // Ảnh banner NGANG 3:2 (vd. 1536x1024) đặt tại client/public/images/home/popup-mien-phi-100.webp; nếu thiếu
 // ảnh thì hiện banner dựng bằng chữ thay thế.
 export const FREE100_BANNER_SRC = '/images/home/popup-mien-phi-100.webp';
@@ -115,7 +117,9 @@ export function ConsultationPopup() {
     } catch {
       // ignore storage failures
     }
-    setTimeout(() => setOpen(false), AUTO_CLOSE_AFTER_SUCCESS_MS);
+    // Không tự đóng: khách cần thời gian xem/bấm gọi số điện thoại.
+    setStep('done');
+    closeButtonRef.current?.focus();
   }
 
   function closePopup() {
@@ -204,8 +208,26 @@ export function ConsultationPopup() {
               onSuccess={handleFormSuccess}
               source={FREE100_SOURCE}
               needs={FREE100_SOURCE}
-              submitLabel="Đăng ký tham gia"
+              submitLabel="Liên hệ tư vấn"
+              extraAction={
+                <Link to="/courses" className="button free100__cta" onClick={closePopup}>
+                  Đăng ký ngay
+                </Link>
+              }
             />
+          </div>
+        ) : null}
+
+        {step === 'done' ? (
+          <div className="free100__done">
+            <h2>Cảm ơn bạn</h2>
+            <p className="consult-popup__lead" role="status">
+              Đã nhận được thông tin, bộ phận tư vấn sẽ liên hệ với bạn sớm nhất.
+            </p>
+            <p className="free100__phone-label">Hoặc gọi ngay cho chúng tôi:</p>
+            <a className="button free100__cta" href={`tel:${contact.phone}`}>
+              {contact.phoneDisplay}
+            </a>
           </div>
         ) : null}
       </div>
