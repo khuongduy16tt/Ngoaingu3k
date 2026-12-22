@@ -9,6 +9,7 @@ import {
   normalizePhone,
   toVietnameseAuthError
 } from './authHelpers';
+import { isManagedUsername, toLoginEmail } from '../../lib/accountLogin';
 
 // Hộp thoại đăng nhập dùng chung cho cả site (mở qua AuthModalProvider).
 // Logic xác thực giữ nguyên như trang /auth cũ: cùng các hàm của AuthProvider
@@ -260,7 +261,12 @@ function LoginDialog({ initialView, closing, onClose, onSuccess, returnFocusRef 
   // ── Kiểm tra dữ liệu nhập ───────────────────────────────────────────────
   function validate(target) {
     const errors = {};
-    if (target !== 'complete-profile' && target !== 'reset-password') {
+    if (target === 'sign-in') {
+      // Đăng nhập nhận cả tên đăng nhập do trung tâm cấp (vd StudentNN3k@1234).
+      if (!email.trim()) errors.email = 'Vui lòng nhập email hoặc tên đăng nhập.';
+      else if (!isManagedUsername(email) && !isValidEmail(email))
+        errors.email = 'Email hoặc tên đăng nhập chưa đúng (ví dụ: ban@gmail.com hoặc StudentNN3k@1234).';
+    } else if (target !== 'complete-profile' && target !== 'reset-password') {
       if (!email.trim()) errors.email = 'Vui lòng nhập email.';
       else if (!isValidEmail(email)) errors.email = 'Email chưa đúng định dạng (ví dụ: ban@gmail.com).';
     }
@@ -293,7 +299,7 @@ function LoginDialog({ initialView, closing, onClose, onSuccess, returnFocusRef 
     setBusy('submit');
     setMessage(null);
     try {
-      const result = await auth.signInWithEmail(email.trim(), password);
+      const result = await auth.signInWithEmail(toLoginEmail(email), password);
       if (result?.error) throw result.error;
       const userId = result?.data?.session?.user?.id;
       if (userId) {
@@ -454,14 +460,18 @@ function LoginDialog({ initialView, closing, onClose, onSuccess, returnFocusRef 
   };
 
   const emailField = (
-    <Field id={`${ids}-email`} label="Email" error={fieldErrors.email}>
+    <Field
+      id={`${ids}-email`}
+      label={view === 'sign-in' ? 'Email hoặc tên đăng nhập' : 'Email'}
+      error={fieldErrors.email}
+    >
       <input
         {...inputA11y(`${ids}-email`, fieldErrors.email)}
         data-field="email"
         className="login-modal__input"
-        type="email"
+        type={view === 'sign-in' ? 'text' : 'email'}
         inputMode="email"
-        placeholder="student@example.com"
+        placeholder={view === 'sign-in' ? 'ban@gmail.com hoặc StudentNN3k@1234' : 'student@example.com'}
         value={email}
         onChange={(event) => {
           setEmail(event.target.value);

@@ -6424,3 +6424,110 @@ button:disabled {
   margin: 0;
   white-space: pre-line;
 }
+
+/* ── Admin: tạo tài khoản cho khách ─────────────────────── */
+.payment-screen__panel.admin-create-account {
+  width: min(720px, 100%);
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+.admin-create-account__form,
+.admin-create-account__result {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-create-account__username {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-create-account__username input {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.admin-create-account__search {
+  min-width: 12rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.admin-create-account__error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.admin-create-account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-create-account__credentials {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+}
+
+.admin-create-account__credentials > div {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-create-account__credentials > div:last-child {
+  border-bottom: 0;
+}
+
+.admin-create-account__credentials dt {
+  color: var(--muted);
+}
+
+.admin-create-account__credentials dd {
+  margin: 0;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .admin-create-account__credentials > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+.admin-create-account__username {
+  align-items: stretch;
+}
+
+.admin-create-account__prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-create-account__username-field {
+  grid-column: 1 / -1;
+}
+
+.admin-create-account__username input {
+  min-width: 6rem;
+}
+
+.admin-create-account__username .button-ghost {
+  white-space: nowrap;
+}

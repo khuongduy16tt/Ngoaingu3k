@@ -83,7 +83,7 @@ describe('LoginModal', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleName('Chào mừng bạn trở lại');
     expect(screen.getByTestId('path')).toHaveTextContent('/home');
-    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email hoặc tên đăng nhập')).toBeInTheDocument();
     expect(screen.getByLabelText('Mật khẩu')).toBeInTheDocument();
   });
 
@@ -111,15 +111,15 @@ describe('LoginModal', () => {
 
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.vn' } });
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'a@b.vn' } });
 
     // Kéo chọn chữ trong ô rồi thả ra nền: pointerdown ở trong, click ở nền.
-    fireEvent.pointerDown(screen.getByLabelText('Email'));
+    fireEvent.pointerDown(screen.getByLabelText('Email hoặc tên đăng nhập'));
     fireEvent.click(dialog.parentElement);
 
     await new Promise((resolve) => setTimeout(resolve, 250));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveValue('a@b.vn');
+    expect(screen.getByLabelText('Email hoặc tên đăng nhập')).toHaveValue('a@b.vn');
   });
 
   it('báo lỗi ngay dưới ô khi bỏ trống, không gọi máy chủ', () => {
@@ -128,9 +128,9 @@ describe('LoginModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
-    expect(screen.getByText('Vui lòng nhập email.')).toBeInTheDocument();
+    expect(screen.getByText('Vui lòng nhập email hoặc tên đăng nhập.')).toBeInTheDocument();
     expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Email hoặc tên đăng nhập')).toHaveAttribute('aria-invalid', 'true');
     expect(authState.signInWithEmail).not.toHaveBeenCalled();
   });
 
@@ -142,7 +142,7 @@ describe('LoginModal', () => {
     renderWithLink();
     openModal();
 
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'sai-mat-khau' } });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
@@ -163,7 +163,7 @@ describe('LoginModal', () => {
     renderWithLink();
     openModal();
 
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'matkhau123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
@@ -190,7 +190,7 @@ describe('LoginModal', () => {
     renderWithLink();
     openModal();
 
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'matkhau123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
@@ -230,7 +230,7 @@ describe('LoginModal', () => {
     renderWithLink();
     openModal();
 
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'hocvien@ngoaingu3k.vn' } });
     fireEvent.click(screen.getByRole('button', { name: 'Quên mật khẩu?' }));
     expect(screen.getByRole('dialog')).toHaveAccessibleName('Khôi phục mật khẩu');
     // Email đã gõ ở màn đăng nhập được giữ lại.
@@ -338,5 +338,21 @@ describe('toVietnameseAuthError', () => {
     expect(
       toVietnameseAuthError(new Error('Email address "ban@gmail.con" is invalid'), 'x')
     ).toMatch(/Địa chỉ email không hợp lệ/);
+  });
+});
+
+describe('LoginModal — tên đăng nhập do trung tâm cấp', () => {
+  it('gõ tên đăng nhập thì đăng nhập bằng email nội bộ tương ứng', async () => {
+    authState.signInWithEmail.mockResolvedValue({ data: {}, error: null });
+    renderWithLink();
+    openModal();
+
+    fireEvent.change(screen.getByLabelText('Email hoặc tên đăng nhập'), { target: { value: 'StudentNN3k@1234' } });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'Ngoaingu3k@123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    await waitFor(() =>
+      expect(authState.signInWithEmail).toHaveBeenCalledWith('studentnn3k-1234@taikhoan.ngoaingu3k.vn', 'Ngoaingu3k@123')
+    );
   });
 });

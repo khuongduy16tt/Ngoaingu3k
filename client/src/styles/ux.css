@@ -108,14 +108,6 @@
   margin: 0;
 }
 
-.student-course-links__rules {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--fs-small);
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
 /* ── Bảng điều khiển trên điện thoại: mục điều hướng xuống dòng ────────────
    Hàng chip cuộn ngang cắt cụt mục thứ 3 ("Người dùn…") và không có dấu hiệu
    còn mục phía sau — admin không thấy Khóa học, Đề thi, Hệ thống. Cho các chip

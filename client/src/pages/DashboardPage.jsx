@@ -88,6 +88,8 @@ import { uploadCourseImage } from '../lib/storageService';
 import { TeacherExamPanel } from './dashboard/TeacherExamPanel';
 import { AdminExamResultsPanel } from './dashboard/AdminExamResultsPanel';
 import { AdminComboPanel } from './dashboard/AdminComboPanel';
+import { AdminCreateAccountPanel } from './dashboard/AdminCreateAccountPanel';
+import { getDisplayLogin } from '../lib/accountLogin';
 import { toFriendlyError } from '../lib/friendlyError';
 import { confirmDialog } from '../lib/confirmDialog';
 
@@ -451,13 +453,6 @@ export function StudentDashboardPage() {
               </Link>
             </div>
           )}
-
-          <h3 className="student-course-links__rules">Quy tắc truy cập</h3>
-          <ul className="plain-list">
-            <li>Học viên chỉ thấy bài học được giao đúng email tài khoản.</li>
-            <li>Người đã mua khóa sẽ thấy học liệu dành riêng khi giảng viên bật quyền.</li>
-            <li>Audio và tài liệu đính kèm do giảng viên chuẩn bị.</li>
-          </ul>
         </div>
       </section>
     </DashboardShell>
@@ -4883,14 +4878,21 @@ export function AdminDashboardPage() {
               <span className="eyebrow">Quản lý người dùng</span>
               <h2>Đăng ký &amp; mua hàng</h2>
             </div>
-            <button
-              type="button"
-              className="button button-ghost"
-              onClick={() => exportAdminRegistrationsToExcel(filteredUsers, studentRoster)}
-              title="Xuất Excel gộp người dùng + đăng ký/mua hàng"
-            >
-              ⬇ Xuất Excel
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <AdminCreateAccountPanel
+                courses={adminData.courses}
+                accessToken={auth.session?.access_token}
+                onCreated={() => void reloadAdminData()}
+              />
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => exportAdminRegistrationsToExcel(filteredUsers, studentRoster)}
+                title="Xuất Excel gộp người dùng + đăng ký/mua hàng"
+              >
+                ⬇ Xuất Excel
+              </button>
+            </div>
           </div>
 
           <div className="student-filter-bar">
@@ -4964,7 +4966,7 @@ export function AdminDashboardPage() {
                   return (
                     <tr key={u.id}>
                       <td data-label="Họ tên">{u.fullName || '—'}</td>
-                      <td data-label="Email">{u.email}</td>
+                      <td data-label="Email">{getDisplayLogin(u.email)}</td>
                       <td data-label="SĐT">{u.phone || '—'}</td>
                       <td data-label="Vai trò"><span className="pill">{u.role}</span></td>
                       <td data-label="Ngày đăng ký">{u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : '—'}</td>
@@ -5027,7 +5029,7 @@ export function AdminDashboardPage() {
               </button>
             </div>
             <p style={{ color: 'var(--muted)' }}>
-              {detailUser.email} · {detailUser.phone || 'Chưa có SĐT'}
+              {getDisplayLogin(detailUser.email)} · {detailUser.phone || 'Chưa có SĐT'}
             </p>
             <div className="admin-table-wrap">
               <table className="admin-table">
@@ -5137,7 +5139,7 @@ export function AdminDashboardPage() {
                     }[log.action] || log.action;
                     return (
                       <tr key={log.id}>
-                        <td data-label="Người dùng">{user ? `${user.fullName} (${user.email})` : log.user_id?.slice(0, 8)}</td>
+                        <td data-label="Người dùng">{user ? `${user.fullName} (${getDisplayLogin(user.email)})` : log.user_id?.slice(0, 8)}</td>
                         <td data-label="Hành động"><span className="exercise-chip">{actionLabel}</span></td>
                         <td data-label="Nội dung">{log.target_title || log.target_id || '—'}</td>
                         <td data-label="Thời gian">{log.created_at ? new Date(log.created_at).toLocaleString('vi-VN') : '—'}</td>
@@ -5278,7 +5280,7 @@ export function AdminDashboardPage() {
             renderRow={(profile) => (
               <tr key={profile.id}>
                 <td>{profile.fullName}</td>
-                <td>{profile.email || 'Chưa có email'}</td>
+                <td>{getDisplayLogin(profile.email) || 'Chưa có email'}</td>
                 <td>{profile.phone || 'Chưa có SĐT'}</td>
                 <td>{adminRoleLabels[profile.role] || profile.role}</td>
                 <td>{profile.source || 'supabase'}</td>
@@ -5764,7 +5766,7 @@ export function AdminDashboardPage() {
             renderRow={(student) => (
               <tr key={student.id}>
                 <td>{student.fullName}</td>
-                <td>{student.email || 'Chưa có email'}</td>
+                <td>{getDisplayLogin(student.email) || 'Chưa có email'}</td>
                 <td>{student.paidCourses}</td>
                 <td>{student.completedLessons}</td>
                 <td>{student.ordersCount}</td>
