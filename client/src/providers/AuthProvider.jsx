@@ -303,6 +303,12 @@ export function AuthProvider({ children }) {
     return { error };
   }
 
+  // Hồ sơ vừa được lưu ở máy chủ (vd bổ sung họ tên/SĐT): cập nhật ngay bản
+  // trong trang để không bị hỏi bổ sung lại lần nữa.
+  function applyProfileChanges(changes) {
+    setProfile((previous) => (previous ? { ...previous, ...changes } : previous));
+  }
+
   async function signOut() {
     const userId = session?.user?.id;
     if (userId) {
@@ -592,7 +598,8 @@ export function AuthProvider({ children }) {
       sendPasswordReset,
       updatePassword,
       clearPasswordRecovery,
-      updateProfile
+      updateProfile,
+      applyProfileChanges
     }),
     [deviceKickedOut, loading, passwordRecovery, profile, ready, role, session]
   );

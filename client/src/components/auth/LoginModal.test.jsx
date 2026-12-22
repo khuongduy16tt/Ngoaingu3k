@@ -356,3 +356,45 @@ describe('LoginModal — tên đăng nhập do trung tâm cấp', () => {
     );
   });
 });
+
+describe('LoginModal — bổ sung thông tin liên hệ', () => {
+  function OpenCompleteProfileButton() {
+    const { openAuthModal } = useAuthModal();
+    return (
+      <button type="button" onClick={() => openAuthModal('complete-profile')}>
+        Mở bổ sung hồ sơ
+      </button>
+    );
+  }
+
+  it('không hiện ô email; lưu 1 lần là cập nhật hồ sơ ngay và đóng hộp thoại', async () => {
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    const updateUser = vi.fn().mockResolvedValue({ error: null });
+    authState.supabase = { rpc, auth: { updateUser } };
+    authState.applyProfileChanges = vi.fn();
+    authState.user = { email: 'studentnn3k-1234@taikhoan.ngoaingu3k.vn' };
+
+    render(
+      <MemoryRouter>
+        <AuthModalProvider>
+          <OpenCompleteProfileButton />
+        </AuthModalProvider>
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mở bổ sung hồ sơ' }));
+
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('taikhoan.ngoaingu3k.vn');
+
+    fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: 'Nguyễn Văn A' } });
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), { target: { value: '0912 345 678' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    await waitForClosed();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(authState.applyProfileChanges).toHaveBeenCalledWith({ full_name: 'Nguyễn Văn A', phone: '0912345678' });
+
+    authState.supabase = null;
+    authState.user = null;
+  });
+});

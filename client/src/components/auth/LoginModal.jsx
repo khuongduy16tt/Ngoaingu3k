@@ -427,6 +427,7 @@ function LoginDialog({ initialView, closing, onClose, onSuccess, returnFocusRef 
       });
       if (result?.error) throw result.error;
 
+      auth.applyProfileChanges?.({ full_name: fullName.trim(), phone: normalizedPhone });
       setBusy('');
       onSuccess();
     } catch (error) {
@@ -684,18 +685,6 @@ function LoginDialog({ initialView, closing, onClose, onSuccess, returnFocusRef 
       <form className="login-modal__form" onSubmit={handleCompleteProfile} noValidate>
         {messageBox}
         {nameField}
-        <div className="login-modal__field">
-          <div className="login-modal__label-row">
-            <label htmlFor={`${ids}-account-email`}>Email</label>
-          </div>
-          <input
-            id={`${ids}-account-email`}
-            className="login-modal__input"
-            type="email"
-            value={auth.user?.email || ''}
-            readOnly
-          />
-        </div>
         {phoneField}
         <button type="submit" className="login-modal__submit" disabled={isBusy} aria-busy={busy === 'profile'}>
           {busy === 'profile' ? <Spinner /> : null}
