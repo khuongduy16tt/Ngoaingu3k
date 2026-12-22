@@ -29,15 +29,24 @@ export function ForcePasswordChange() {
     user && !auth.isMockMode && mustChangePassword(user) && doneForUserId !== user.id && !loginModalOpen
   );
 
+  // Hộp này mở ngay khi hộp đăng nhập vừa đóng — lúc đó hộp đăng nhập vẫn đang
+  // khóa cuộn và sắp trả lại. Không "ghi nhớ rồi trả lại" kiểu thường được: ghi
+  // nhớ trúng trạng thái đang khóa thì đổi mật khẩu xong trang bị khóa cuộn luôn.
+  // Nên khóa lại sau khi hộp đăng nhập đã đóng hẳn, và đóng thì luôn mở khóa.
   useLayoutEffect(() => {
     if (!open) return undefined;
     const root = document.getElementById('root');
     const html = document.documentElement;
-    const previousOverflow = html.style.overflow;
-    html.style.overflow = 'hidden';
-    root?.setAttribute('inert', '');
+    const lock = () => {
+      html.style.overflow = 'hidden';
+      root?.setAttribute('inert', '');
+    };
+    lock();
+    const relockTimer = setTimeout(lock, 300);
     return () => {
-      html.style.overflow = previousOverflow;
+      clearTimeout(relockTimer);
+      html.style.overflow = '';
+      document.body.style.overflow = '';
       root?.removeAttribute('inert');
     };
   }, [open]);
