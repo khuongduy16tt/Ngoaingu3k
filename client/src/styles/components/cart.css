@@ -337,12 +337,6 @@
   }
 }
 
-/* Thẻ khóa học: 3 nút không vừa một hàng — nút giỏ xuống hàng riêng, rộng hết thẻ. */
-.marketplace-card__actions .add-to-cart {
-  order: 3;
-  flex: 1 1 100%;
-}
-
 /* Trang chi tiết khóa: giá + nút mua hiện trước, danh sách bài tải sau. */
 .course-detail__lessons-loading {
   display: flex;

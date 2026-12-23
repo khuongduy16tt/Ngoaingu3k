@@ -132,7 +132,7 @@ export function cartKeyOf(lines) {
 export function cartTitle(lines) {
   if (lines.length === 1) {
     const [line] = lines;
-    return line.withTutoring ? `${line.course.title} + dạy kèm` : line.course.title;
+    return line.withTutoring ? `${line.course.title} (cùng giảng viên)` : line.course.title;
   }
   return `Giỏ hàng · ${lines.length} khóa học`;
 }

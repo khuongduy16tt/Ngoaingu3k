@@ -222,7 +222,7 @@ router.post('/checkout', requireAuth, validate(['courseId']), async (req, res) =
     }
 
     if (withTutoring && !Number(course.tutoring_price)) {
-      return res.status(400).json({ message: 'Khóa học này chưa mở bán gói dạy kèm.' });
+      return res.status(400).json({ message: 'Khóa học này chưa mở bán gói học cùng giảng viên.' });
     }
 
     const { data: openOrders, error: openOrderError } = await supabaseAdmin
@@ -249,7 +249,7 @@ router.post('/checkout', requireAuth, validate(['courseId']), async (req, res) =
     if (quote.alreadyOwned) {
       const paidOrder = (openOrders || []).find((order) => order.status === 'paid');
       return res.json({
-        message: withTutoring ? 'Bạn đã có gói dạy kèm của khóa này.' : 'Bạn đã mua khóa học này.',
+        message: withTutoring ? 'Bạn đã có gói học cùng giảng viên của khóa này.' : 'Bạn đã mua khóa học này.',
         mode: 'existing',
         ...toPaymentResponse(paidOrder)
       });
@@ -361,7 +361,7 @@ router.post('/checkout-combo', requireAuth, validate(['comboId']), async (req, r
     }
 
     if (withTutoring && !Number(combo.tutoring_price)) {
-      return res.status(400).json({ message: 'Combo này chưa mở bán gói dạy kèm.' });
+      return res.status(400).json({ message: 'Combo này chưa mở bán gói học cùng giảng viên.' });
     }
 
     const courseIds = courses.map((course) => course.id);
@@ -391,7 +391,7 @@ router.post('/checkout-combo', requireAuth, validate(['comboId']), async (req, r
     if (!lines.length) {
       return res.json({
         message: withTutoring
-          ? 'Bạn đã có gói dạy kèm cho toàn bộ khóa trong combo.'
+          ? 'Bạn đã có gói học cùng giảng viên cho toàn bộ khóa trong combo.'
           : 'Bạn đã sở hữu toàn bộ khóa trong combo.',
         mode: 'existing',
         orderId: null,
@@ -591,7 +591,7 @@ router.post('/checkout-cart', requireAuth, validate(['items']), async (req, res)
     );
     if (noTutoring.length) {
       return res.status(400).json({
-        message: `Khóa ${courseLookup.get(noTutoring[0].courseId).title} chưa mở bán gói dạy kèm.`
+        message: `Khóa ${courseLookup.get(noTutoring[0].courseId).title} chưa mở bán gói học cùng giảng viên.`
       });
     }
 

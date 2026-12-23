@@ -10,6 +10,8 @@ import {
   purchaseCourse
 } from '../lib/courseService';
 import { formatVnd } from '../lib/money';
+import { CoursePrice } from '../components/CoursePrice';
+import { courseListPrice } from '../lib/courseListPrice';
 import { PackagePicker } from '../components/PackagePicker';
 import { AddToCartButton } from '../components/AddToCartButton';
 import { handleRemoteImageError, supabaseImageSrcSet, supabaseImageUrl } from '../lib/imageCdn';
@@ -255,7 +257,7 @@ export default function CourseDetailPage() {
     setLastPurchaseTutoring(buyTutoring);
     setDraftOrder({
       status: 'creating',
-      courseTitle: buyTutoring ? `${course.title} + dạy kèm` : course.title,
+      courseTitle: buyTutoring ? `${course.title} (cùng giảng viên)` : course.title,
       // Đã có khóa mà thêm dạy kèm thì chỉ trả phần chênh.
       amount: buyTutoring ? (isOwned ? upgradeAmount : course.tutoringPriceValue) : course.priceValue
     });
@@ -389,16 +391,18 @@ export default function CourseDetailPage() {
         </div>
 
         <div className="price-box course-detail__sidebar">
-          {isOwned ? <span className="pill">{hasTutoring ? 'Đã sở hữu · có dạy kèm' : 'Đã sở hữu'}</span> : null}
+          {isOwned ? <span className="pill">{hasTutoring ? 'Đã sở hữu · học cùng giảng viên' : 'Đã sở hữu'}</span> : null}
           {!isOwned ? (
             <PackagePicker
               price={course.priceValue}
               tutoringPrice={course.tutoringPriceValue}
+              originalPrice={courseListPrice(course.id)}
+              originalTutoringPrice={courseListPrice(course.id, true)}
               withTutoring={withTutoring}
               onChange={setWithTutoring}
             />
           ) : null}
-          <strong>{withTutoring && !isOwned ? formatVnd(course.tutoringPriceValue) : course.price}</strong>
+          <CoursePrice course={course} withTutoring={withTutoring} isOwned={isOwned} />
 
           {isOwned ? (
             <>
@@ -412,7 +416,7 @@ export default function CourseDetailPage() {
                   disabled={purchasing}
                   onClick={() => handlePurchase(true)}
                 >
-                  {purchasing ? 'Đang xử lý...' : `Thêm dạy kèm · ${formatVnd(upgradeAmount)}`}
+                  {purchasing ? 'Đang xử lý...' : `Thêm giảng viên · ${formatVnd(upgradeAmount)}`}
                 </button>
               ) : null}
             </>
@@ -431,9 +435,7 @@ export default function CourseDetailPage() {
                     ? 'Đang xử lý...'
                     : paymentOrder && Boolean(paymentOrder.withTutoring) === withTutoring
                       ? 'Tiếp tục thanh toán'
-                      : withTutoring
-                        ? 'Mua kèm dạy kèm'
-                        : 'Mua ngay'}
+                      : 'Mua ngay'}
             </button>
           ) : (
             <AuthModalLink className="button">

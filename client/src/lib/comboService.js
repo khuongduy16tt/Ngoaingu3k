@@ -264,7 +264,7 @@ export async function purchaseCombo({ combo, userId, accessToken, user, withTuto
     comboId: combo.id,
     courseId: response.courseIds?.[0] || '',
     courseIds: unlockIds,
-    courseTitle: withTutoring ? `${combo.title} + dạy kèm` : combo.title,
+    courseTitle: withTutoring ? `${combo.title} (cùng giảng viên)` : combo.title,
     withTutoring,
     amount: response.amount ?? (withTutoring ? combo.tutoringPrice : combo.price),
     status: response.status || 'pending',

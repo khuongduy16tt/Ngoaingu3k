@@ -269,7 +269,7 @@ export function AdminComboPanel({ courses }) {
             />
           </label>
           <label className="auth-field">
-            <span>Giá combo kèm dạy kèm (VND)</span>
+            <span>Giá combo cùng giảng viên (VND)</span>
             <input
               type="number"
               min="0"
@@ -279,7 +279,7 @@ export function AdminComboPanel({ courses }) {
                 setDiscountPercent('');
                 updateDraft('tutoringPrice', event.target.value);
               }}
-              placeholder="Bỏ trống nếu không bán dạy kèm"
+              placeholder="Bỏ trống nếu không bán gói cùng giảng viên"
             />
           </label>
         </div>
@@ -295,7 +295,7 @@ export function AdminComboPanel({ courses }) {
           ) : null}
           {draftTutoringPrice ? (
             <span>
-              Dạy kèm: lẻ <strong>{formatVnd(tutoringListTotal)}</strong> → combo <strong>{formatVnd(draftTutoringPrice)}</strong>
+              Cùng giảng viên: lẻ <strong>{formatVnd(tutoringListTotal)}</strong> → combo <strong>{formatVnd(draftTutoringPrice)}</strong>
             </span>
           ) : null}
           {draftPrice && draftPrice >= listTotal && listTotal ? (
@@ -359,7 +359,7 @@ export function AdminComboPanel({ courses }) {
                       <td data-label="Giá">
                         <strong>{formatVnd(combo.price)}</strong>
                         <span>{total ? `Lẻ ${formatVnd(total)}${percent ? ` · -${percent}%` : ''}` : ''}</span>
-                        {combo.tutoringPrice ? <span>Kèm dạy kèm: {formatVnd(combo.tutoringPrice)}</span> : null}
+                        {combo.tutoringPrice ? <span>Cùng giảng viên: {formatVnd(combo.tutoringPrice)}</span> : null}
                       </td>
                       <td data-label="Trạng thái">
                         <span className={`pill ${combo.status === 'published' ? 'pill--success' : ''}`}>

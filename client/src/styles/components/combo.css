@@ -272,10 +272,11 @@
   gap: var(--space-2);
 }
 
-/* Chọn gói: chỉ khóa học / kèm dạy kèm (components/PackagePicker.jsx) */
+/* Chọn gói: khóa học video / cùng giảng viên (components/PackagePicker.jsx).
+   Mỗi ô luôn 2 dòng: tên gói, rồi giá + giá gốc. Khung hẹp thì 2 ô xếp dọc. */
 .package-picker {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -307,6 +308,18 @@
   font-weight: var(--fw-medium);
 }
 
+.package-picker__amount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.package-picker__option s {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
 .package-picker__option strong {
   color: var(--text);
   font-size: var(--fs-body);
@@ -331,4 +344,101 @@
 
 .marketplace-card .marketplace-card__footer {
   margin-top: auto;
+}
+
+/* Ô mua hàng trên thẻ khóa: mọi khóa, mọi màn hình cùng một khuôn 2 hàng —
+   hàng 1: giá | Chi tiết, hàng 2: Thêm vào giỏ | Mua. Khóa đã mua: nút Vào học
+   chiếm cả hàng 2. */
+.marketplace-card .marketplace-card__footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3) var(--space-2);
+}
+
+.marketplace-card .marketplace-card__actions {
+  display: contents;
+}
+
+.marketplace-card .marketplace-card__actions > * {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.marketplace-card .marketplace-card__actions > .button:nth-child(2) {
+  grid-column: 1 / -1;
+}
+
+.marketplace-card .combo-price strong {
+  font-size: 26px;
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+
+/* Thẻ hẹp: vẫn 2 hàng, giá chiếm 2/3 hàng đầu để không chạm nút Chi tiết. */
+@media (max-width: 1024px) {
+  .marketplace-card .marketplace-card__footer {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .marketplace-card .marketplace-card__price {
+    grid-column: span 4;
+  }
+
+  .marketplace-card .marketplace-card__actions > * {
+    grid-column: span 3;
+  }
+
+  .marketplace-card .marketplace-card__actions > :first-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 400px) {
+  .marketplace-card .combo-price strong {
+    font-size: 22px;
+  }
+
+  .marketplace-card .combo-price__was {
+    gap: var(--space-1, 4px);
+  }
+
+  .marketplace-card .marketplace-card__actions > * {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+
+  /* Nút mua chữ dài hơn nút giỏ nên được phần rộng hơn (7/12). */
+  .marketplace-card .marketplace-card__footer {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+
+  .marketplace-card .marketplace-card__price {
+    grid-column: span 8;
+  }
+
+  .marketplace-card .marketplace-card__actions > :first-child {
+    grid-column: span 4;
+  }
+
+  .marketplace-card .marketplace-card__actions > .add-to-cart {
+    grid-column: span 5;
+  }
+
+  .marketplace-card .marketplace-card__actions > .button:nth-child(3) {
+    grid-column: span 7;
+  }
+}
+
+/* Dồn cả khối chọn gói + giá + nút xuống đáy để hai thẻ cạnh nhau thẳng hàng. */
+.marketplace-card .marketplace-card__body > .package-picker {
+  margin-top: auto;
+}
+
+.marketplace-card .package-picker + .marketplace-card__footer {
+  margin-top: 0;
 }

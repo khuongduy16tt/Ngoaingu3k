@@ -14,7 +14,7 @@ export function AddToCartButton({ course, withTutoring = false, className = 'but
   if (sameOption) {
     return (
       <Link className={`${className} add-to-cart is-added`} to="/cart">
-        Đã trong giỏ · Xem giỏ
+        Xem giỏ
       </Link>
     );
   }
@@ -25,7 +25,7 @@ export function AddToCartButton({ course, withTutoring = false, className = 'but
       className={`${className} add-to-cart`}
       onClick={() => addToCart(course.id, withTutoring)}
     >
-      {inCart ? 'Cập nhật gói trong giỏ' : 'Thêm vào giỏ'}
+      {inCart ? 'Cập nhật giỏ' : 'Thêm vào giỏ'}
     </button>
   );
 }

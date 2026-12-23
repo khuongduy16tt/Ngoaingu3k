@@ -1,7 +1,16 @@
 import React, { useId } from 'react';
 import { formatVnd } from '../lib/money';
 
-export function PackagePicker({ price, tutoringPrice, withTutoring, onChange, courseLabel = 'Chỉ khóa học' }) {
+// originalPrice / originalTutoringPrice: giá niêm yết gạch ngang (không bắt buộc).
+export function PackagePicker({
+  price,
+  tutoringPrice,
+  originalPrice = 0,
+  originalTutoringPrice = 0,
+  withTutoring,
+  onChange,
+  courseLabel = 'Khóa học video'
+}) {
   const name = useId();
 
   if (!tutoringPrice) {
@@ -9,8 +18,8 @@ export function PackagePicker({ price, tutoringPrice, withTutoring, onChange, co
   }
 
   const options = [
-    { value: false, label: courseLabel, amount: price },
-    { value: true, label: 'Kèm dạy kèm', amount: tutoringPrice }
+    { value: false, label: courseLabel, amount: price, original: originalPrice },
+    { value: true, label: 'Khóa học cùng giảng viên', amount: tutoringPrice, original: originalTutoringPrice }
   ];
 
   return (
@@ -24,7 +33,10 @@ export function PackagePicker({ price, tutoringPrice, withTutoring, onChange, co
             onChange={() => onChange(option.value)}
           />
           <span>{option.label}</span>
-          <strong>{formatVnd(option.amount)}</strong>
+          <div className="package-picker__amount">
+            <strong>{formatVnd(option.amount)}</strong>
+            {option.original > option.amount ? <s>{formatVnd(option.original)}</s> : null}
+          </div>
         </label>
       ))}
     </fieldset>

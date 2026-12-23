@@ -105,7 +105,7 @@ export function createSepayPaymentOrder({ course, user, remoteOrder = {}, withTu
     studentName: user?.user_metadata?.full_name || user?.email || 'Học viên',
     courseId: course.databaseId || course.id,
     localCourseId: course.id,
-    courseTitle: withTutoring ? `${course.title} + dạy kèm` : course.title,
+    courseTitle: withTutoring ? `${course.title} (cùng giảng viên)` : course.title,
     withTutoring,
     amount,
     status: remoteOrder.status || 'pending',

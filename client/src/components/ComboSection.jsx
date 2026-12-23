@@ -148,7 +148,6 @@ function ComboQuote({
           tutoringPrice={combo.tutoringPrice}
           withTutoring={withTutoring}
           onChange={setWithTutoring}
-          courseLabel="Chỉ khóa học"
         />
 
         <div className="combo-quote__total">
@@ -160,7 +159,7 @@ function ComboQuote({
         </div>
 
         {withTutoring && ownedIds.length ? (
-          <p className="combo-quote__note">Khóa bạn đã có chỉ tính phần dạy kèm — số tiền chính xác hiện ở bước thanh toán.</p>
+          <p className="combo-quote__note">Khóa bạn đã có chỉ tính phần học cùng giảng viên — số tiền chính xác hiện ở bước thanh toán.</p>
         ) : ownsSome ? (
           <p className="combo-quote__note">
             Bạn đã có {ownedIds.length} khóa trong combo — chỉ cần trả <b>{formatVnd(payable)}</b> cho phần còn lại.
@@ -188,7 +187,7 @@ function ComboQuote({
                 : isPurchasing
                   ? 'Đang xử lý...'
                   : withTutoring
-                    ? 'Thanh toán combo + dạy kèm'
+                    ? 'Thanh toán combo cùng giảng viên'
                     : 'Thanh toán combo'}
             </button>
           ) : (
@@ -211,7 +210,7 @@ function ComboCard({ combo, ownedCourseIdSet, authSession, currentRole, purchasi
   const ownsSome = ownedIds.length > 0 && !ownsAll;
   const { amount: payable } = quoteCombo(combo.price, pricingCourses, ownedIds);
   const isPurchasing = purchasingId === combo.id;
-  // null = đóng; false/true = mở bảng báo giá, chọn sẵn gói chỉ khóa học / kèm dạy kèm.
+  // null = đóng; false/true = mở bảng báo giá, chọn sẵn gói video / cùng giảng viên.
   const [quoteTutoring, setQuoteTutoring] = useState(null);
 
   return (
@@ -240,7 +239,7 @@ function ComboCard({ combo, ownedCourseIdSet, authSession, currentRole, purchasi
               <span className="marketplace-owned-tag">Đã sở hữu đủ combo</span>
               {combo.tutoringPrice ? (
                 <button type="button" className="button-ghost" onClick={() => setQuoteTutoring(true)}>
-                  Thêm dạy kèm
+                  Thêm học cùng giảng viên
                 </button>
               ) : null}
             </>

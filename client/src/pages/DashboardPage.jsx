@@ -5474,14 +5474,14 @@ export function AdminDashboardPage() {
               <input type="number" min="0" step="1000" value={courseDraft.price} onChange={(event) => updateCourseDraft('price', event.target.value)} />
             </label>
             <label className="auth-field">
-              <span>Giá kèm dạy kèm (VND)</span>
+              <span>Giá khóa học cùng giảng viên (VND)</span>
               <input
                 type="number"
                 min="0"
                 step="1000"
                 value={courseDraft.tutoringPrice}
                 onChange={(event) => updateCourseDraft('tutoringPrice', event.target.value)}
-                placeholder="Bỏ trống nếu không bán dạy kèm"
+                placeholder="Bỏ trống nếu không bán gói cùng giảng viên"
               />
             </label>
             <div className="auth-field auth-field--full">

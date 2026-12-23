@@ -77,7 +77,7 @@ function CartLine({ line, onRemove, onTutoringChange }) {
               <>
                 {' '}
                 <button type="button" className="cart-line__link" onClick={() => onTutoringChange(true)}>
-                  Nâng cấp lên gói dạy kèm
+                  Nâng cấp lên gói học cùng giảng viên
                 </button>
               </>
             ) : null}
@@ -93,7 +93,7 @@ function CartLine({ line, onRemove, onTutoringChange }) {
               />
             ) : null}
             {quote.isUpgrade ? (
-              <p className="cart-line__note">Nâng cấp dạy kèm — bạn đã có khóa nên chỉ trả phần chênh.</p>
+              <p className="cart-line__note">Nâng cấp lên gói cùng giảng viên — bạn đã có khóa nên chỉ trả phần chênh.</p>
             ) : null}
           </>
         )}

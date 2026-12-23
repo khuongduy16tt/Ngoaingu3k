@@ -1,3 +1,4 @@
+import { courseDescription } from './courseDescriptions';
 import { supabase, isSupabaseReady } from './supabase';
 import { apiFetch } from './api';
 import { logActivity } from '../lib/activityService';
@@ -386,7 +387,7 @@ function normalizeCourse(course, fallbackIndex = 0) {
     tutoringPriceValue: normalizeVndAmount(course.tutoring_price ?? course.tutoringPriceValue) || null,
     progress: course.progress ?? 0,
     instructor: course.instructor || 'Giảng viên trung tâm',
-    summary: course.description || course.summary || '',
+    summary: courseDescription(slug, course.description || course.summary),
     category: course.category || inferCourseCategory(course.title),
     bannerUrl: course.banner_url || course.bannerUrl || null,
     duration: course.duration || null,

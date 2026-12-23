@@ -14,8 +14,9 @@ import { usePaymentStatusPolling } from '../hooks/usePaymentStatusPolling';
 import { scrollIntoViewRespectingMotion } from '../lib/scrollMotion';
 import { handleRemoteImageError, supabaseImageSrcSet, supabaseImageUrl } from '../lib/imageCdn';
 import { PaymentInstructions } from '../components/PaymentInstructions';
-import { formatVnd } from '../lib/money';
 import { ComboSection } from '../components/ComboSection';
+import { CoursePrice } from '../components/CoursePrice';
+import { courseListPrice } from '../lib/courseListPrice';
 import { PackagePicker } from '../components/PackagePicker';
 import { AddToCartButton } from '../components/AddToCartButton';
 import { getPublishedCombos, purchaseCombo } from '../lib/comboService';
@@ -67,9 +68,7 @@ function CourseCard({ course, isOwned, authSession, currentRole, purchasingCours
       ? 'Đang xử lý...'
       : isOwned
         ? 'Đã sở hữu'
-        : withTutoring
-          ? 'Mua kèm dạy kèm'
-          : 'Mua ngay';
+        : 'Mua ngay';
   const hasBanner = Boolean(course.bannerUrl);
   const mediaSrc = course.bannerUrl || placeholderPhoto;
 
@@ -138,6 +137,8 @@ function CourseCard({ course, isOwned, authSession, currentRole, purchasingCours
           <PackagePicker
             price={course.priceValue}
             tutoringPrice={course.tutoringPriceValue}
+            originalPrice={courseListPrice(course.id)}
+            originalTutoringPrice={courseListPrice(course.id, true)}
             withTutoring={withTutoring}
             onChange={setWithTutoring}
           />
@@ -145,7 +146,7 @@ function CourseCard({ course, isOwned, authSession, currentRole, purchasingCours
 
         <div className="marketplace-card__footer">
           <div className="marketplace-card__price">
-            <strong>{withTutoring ? formatVnd(course.tutoringPriceValue) : course.price}</strong>
+            <CoursePrice course={course} withTutoring={withTutoring} isOwned={isOwned} />
           </div>
 
           <div className="marketplace-card__actions">
@@ -398,7 +399,7 @@ export default function CoursesPage() {
     retryPurchaseRef.current = () => handlePurchase(course, withTutoring);
     setDraftOrder({
       status: 'creating',
-      courseTitle: withTutoring ? `${course.title} + dạy kèm` : course.title,
+      courseTitle: withTutoring ? `${course.title} (cùng giảng viên)` : course.title,
       amount: withTutoring ? course.tutoringPriceValue : course.priceValue
     });
     setPaymentScreenOpen(true);
@@ -442,7 +443,7 @@ export default function CoursesPage() {
     setPurchasingCourseId(combo.id);
     retryPurchaseRef.current = () => handlePurchaseCombo(combo, withTutoring);
     // Giá combo còn tùy khóa học viên đã có, nên để server báo số tiền.
-    setDraftOrder({ status: 'creating', courseTitle: withTutoring ? `${combo.title} + dạy kèm` : combo.title });
+    setDraftOrder({ status: 'creating', courseTitle: withTutoring ? `${combo.title} (cùng giảng viên)` : combo.title });
     setPaymentScreenOpen(true);
 
     try {
