@@ -10,8 +10,11 @@ import { AuthModalLink } from '../providers/AuthModalProvider';
 
 // Ảnh riêng của combo đặt ở client/public/images/combos/<slug>.jpg (vd
 // combo-hsk-1-2.jpg). Chưa có file thì dùng ảnh khóa cao nhất trong combo.
+// Thay ảnh thì tăng số này: trình duyệt nhớ ảnh cũ tới 30 ngày.
+const COMBO_IMAGE_VERSION = 2;
+
 function comboImageSrc(combo) {
-  return combo.slug ? `/images/combos/${combo.slug}.jpg` : '';
+  return combo.slug ? `/images/combos/${combo.slug}.jpg?v=${COMBO_IMAGE_VERSION}` : '';
 }
 
 function fallbackBanner(combo) {
