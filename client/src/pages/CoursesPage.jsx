@@ -19,7 +19,7 @@ import { CoursePrice } from '../components/CoursePrice';
 import { courseListPrice } from '../lib/courseListPrice';
 import { PackagePicker } from '../components/PackagePicker';
 import { AddToCartButton } from '../components/AddToCartButton';
-import { getPublishedCombos, purchaseCombo } from '../lib/comboService';
+import { getCourseLessonCounts, getPublishedCombos, purchaseCombo, withLessonCounts } from '../lib/comboService';
 import { AuthModalLink } from '../providers/AuthModalProvider';
 import { toFriendlyError } from '../lib/friendlyError';
 
@@ -289,6 +289,12 @@ export default function CoursesPage() {
         if (alive) {
           setCourses(nextCourses);
           setCombos(nextCombos);
+          // Đếm bài chạy sau, không bắt cả trang chờ.
+          if (nextCombos.length) {
+            void getCourseLessonCounts().then((counts) => {
+              if (alive) setCombos(withLessonCounts(nextCombos, counts));
+            });
+          }
           setOwnedCourseIds(nextOwnedCourseIds);
         }
       } catch (error) {

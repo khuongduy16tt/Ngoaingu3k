@@ -82,6 +82,32 @@ export async function getPublishedCombos(courses) {
     .filter((combo) => combo.courses.length >= 2);
 }
 
+// { [courseId]: số bài }. Lỗi thì trả rỗng, thẻ combo giữ mô tả đã lưu.
+export async function getCourseLessonCounts() {
+  try {
+    const response = await apiFetch('/api/courses/lesson-counts');
+    return response?.data || {};
+  } catch (error) {
+    console.warn('[getCourseLessonCounts]', error.message);
+    return {};
+  }
+}
+
+// Mô tả cũ gõ tay số bài ("105 bài học") — bỏ đi khi đã có số đếm thật.
+const TYPED_LESSON_COUNT = /^\s*\d+\s*bài(\s+học)?\s*(·\s*|$)/i;
+
+export function withLessonCounts(combos, counts) {
+  return (combos || []).map((combo) => {
+    const perCourse = combo.courseIds.map((id) => Number(counts?.[id]) || 0);
+    // Thiếu số của một khóa thì tổng sẽ sai, thà giữ nguyên mô tả đã lưu.
+    if (!perCourse.length || perCourse.some((count) => count <= 0)) return combo;
+
+    const total = perCourse.reduce((sum, count) => sum + count, 0);
+    const note = combo.description.replace(TYPED_LESSON_COUNT, '').trim();
+    return { ...combo, description: [`${total} bài học`, note].filter(Boolean).join(' · ') };
+  });
+}
+
 export async function getAdminCombos(courses) {
   if (!isSupabaseReady()) {
     return [];

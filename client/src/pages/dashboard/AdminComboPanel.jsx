@@ -212,7 +212,7 @@ export function AdminComboPanel({ courses }) {
             </select>
           </label>
           <label className="auth-field auth-field--full">
-            <span>Mô tả ngắn (không bắt buộc)</span>
+            <span>Mô tả ngắn (không bắt buộc, số bài học tự hiện)</span>
             <input value={draft.description} onChange={(event) => updateDraft('description', event.target.value)} />
           </label>
         </div>

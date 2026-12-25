@@ -919,6 +919,40 @@ router.get('/mine', requireAuth, requireRole('teacher', 'admin'), async (req, re
 });
 
 /**
+ * GET /api/courses/lesson-counts
+ * Số bài thật của từng khóa đang bán ({ [courseId]: số bài }), để thẻ combo tự
+ * cộng. Client không tự đếm được: RLS chỉ cho khách thấy bài xem thử.
+ * Phải đăng ký trước GET /:courseId.
+ */
+router.get('/lesson-counts', async (_req, res) => {
+  if (!isSupabaseAdminReady()) {
+    return res.json({ data: {}, mode: 'mock' });
+  }
+
+  try {
+    const { data: courses, error } = await supabaseAdmin
+      .from('courses')
+      .select('id, chapters(lessons(count))')
+      .eq('status', 'published');
+
+    if (error) throw error;
+
+    const data = Object.fromEntries(
+      (courses || []).map((course) => [
+        course.id,
+        (course.chapters || []).reduce((total, chapter) => total + (chapter.lessons?.[0]?.count || 0), 0)
+      ])
+    );
+
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    return res.json({ data, mode: 'supabase' });
+  } catch (err) {
+    console.error('[GET /api/courses/lesson-counts]', err.message);
+    return res.status(500).json({ message: 'Không thể đếm số bài học.' });
+  }
+});
+
+/**
  * GET /api/courses/:courseId
  * Returns a single course with its chapters and lessons.
  */

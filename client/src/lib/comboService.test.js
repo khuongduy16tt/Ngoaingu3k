@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildComboSuggestions, getIeltsBand } from './comboService';
+import { buildComboSuggestions, getIeltsBand, withLessonCounts } from './comboService';
 
 // Đúng tên khóa đang có trên web (10/2026).
 const courses = [
@@ -32,5 +32,24 @@ describe('buildComboSuggestions', () => {
 
   it('tên có số band vẫn đọc được', () => {
     expect(getIeltsBand({ title: 'IELTS 6.0-6.5' })).toBe(6);
+  });
+});
+
+describe('withLessonCounts', () => {
+  const combo = (description) => ({ courseIds: ['a', 'b'], description });
+  const describeWith = (description, counts) => withLessonCounts([combo(description)], counts)[0].description;
+
+  it('tự cộng số bài và thay con số gõ tay', () => {
+    expect(describeWith('99 bài học', { a: 80, b: 25 })).toBe('105 bài học');
+    expect(describeWith('', { a: 80, b: 26 })).toBe('106 bài học');
+  });
+
+  it('giữ phần mô tả riêng', () => {
+    expect(describeWith('Tặng giáo trình', { a: 80, b: 25 })).toBe('105 bài học · Tặng giáo trình');
+  });
+
+  it('thiếu số của một khóa thì giữ mô tả đã lưu', () => {
+    expect(describeWith('105 bài học', { a: 80 })).toBe('105 bài học');
+    expect(describeWith('105 bài học', {})).toBe('105 bài học');
   });
 });
