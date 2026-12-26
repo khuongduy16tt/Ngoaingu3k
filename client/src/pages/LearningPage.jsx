@@ -39,6 +39,7 @@ import {
 } from '../lib/lessonQuestions';
 import {
   buildLessonTabs,
+  countLessonQuestions,
   countLessonTabQuestions,
   createExerciseTab,
   flattenLessonTabExercises,
@@ -48,6 +49,8 @@ import {
 } from '../lib/lessonTabs';
 import { CHINESE_STROKES, getStrokeById } from '../lib/strokes';
 import { isLessonComplete } from '../lib/lessonStars';
+import { getCourseRewards, submitExerciseForCups } from '../lib/rewardsService';
+import { LessonRewards, WatchProgress } from '../components/LessonRewards';
 import { CourseLessonList } from '../components/CourseLessonList';
 import { ListeningAudio } from '../components/ListeningAudio';
 import { RichText } from '../components/RichText';
@@ -758,7 +761,8 @@ function getDisplayLessonNote(note) {
     .trim();
 }
 
-function LessonVideoPlayer({ lesson, isTeacher, dashboardPath, pageTitle = '', pageNote = '' }) {
+function LessonVideoPlayer({ lesson, isTeacher, dashboardPath, pageTitle = '', pageNote = '', watch = null }) {
+  const iframeRef = useRef(null);
   // Tên bài và ghi chú đã in ở đầu Phòng học (h1) — khung video chỉ nhắc lại
   // khi video có tiêu đề/ghi chú riêng khác với bài.
   const videoHeading = pageTitle
@@ -811,6 +815,7 @@ function LessonVideoPlayer({ lesson, isTeacher, dashboardPath, pageTitle = '', p
       </div>
       <div className="lesson-video-panel__frame">
         <iframe
+          ref={iframeRef}
           src={videoUrl}
           title={lesson?.videoTitle || lesson?.title || 'Video bài học'}
           allow="autoplay; fullscreen; picture-in-picture"
@@ -821,6 +826,7 @@ function LessonVideoPlayer({ lesson, isTeacher, dashboardPath, pageTitle = '', p
             là ra file Drive gốc. Lớp trong suốt này che nút đó với học viên. */}
         {isDriveVideo && !isTeacher ? <div className="lesson-video-panel__shield" aria-hidden="true" /> : null}
       </div>
+      {watch ? <WatchProgress iframeRef={iframeRef} {...watch} /> : null}
       {/* Google Drive có lúc chặn người xem chưa đăng nhập, và trang không đọc được
           trạng thái bên trong khung phát nên dòng nhắc luôn hiện với video Drive. */}
       {isDriveVideo ? (
@@ -1147,8 +1153,8 @@ export function LessonReadingPanel({ lesson }) {
           <h2>{lesson.exerciseType || 'Luyện đọc'}</h2>
           <p>
             {ttsSupported
-              ? 'Bấm vào từng ô để nghe phát âm mẫu (giọng đọc tiếng Trung của trình duyệt), rồi đọc nhắc lại. Xong bấm “Đánh dấu hoàn thành” bên dưới.'
-              : 'Đọc theo từng mục bên dưới, rồi bấm “Đánh dấu hoàn thành” bên dưới.'}
+              ? 'Bấm vào từng ô để nghe phát âm mẫu (giọng đọc tiếng Trung của trình duyệt), rồi đọc nhắc lại. Xong bấm “Bài tiếp theo” bên dưới.'
+              : 'Đọc theo từng mục bên dưới, rồi bấm “Bài tiếp theo”.'}
           </p>
         </div>
         <span className="pill">{lesson.pinyinTable ? 'Bảng tra' : `${items.length} mục`}</span>
@@ -1296,7 +1302,7 @@ export function LessonExercisePreview({ lesson, tab, isTeacher, onSubmitted }) {
       // Điểm được đẩy lên để lưu kèm tiến độ → số sao của bài học.
       // Kèm tabId để điểm của các tab trong cùng chủ đề được cộng
       // dồn thay vì tab nộp sau ghi đè tab nộp trước.
-      onSubmitted?.({ score: finalResult.score, maxScore: finalResult.maxScore, tabId: tab?.id || '' });
+      onSubmitted?.({ score: finalResult.score, maxScore: finalResult.maxScore, tabId: tab?.id || '', answers: nextAnswers });
     }
   }
 
@@ -1440,7 +1446,7 @@ export function LessonExercisePreview({ lesson, tab, isTeacher, onSubmitted }) {
 // Hai phần độc lập của một chủ đề: Video và Bài tập. Bấm "Bài tập" mới trải ra
 // danh sách tab con ("Bài tập ngữ pháp 1", "Bài tập nghe 2"...), mỗi tab con là
 // một đề riêng — tránh đổ toàn bộ 7-8 bài tập ra cùng một màn hình.
-export function LessonTabbedContent({ lesson, courseId = '', isTeacher, dashboardPath, onExercisesSubmitted }) {
+export function LessonTabbedContent({ lesson, courseId = '', isTeacher, dashboardPath, onExercisesSubmitted, watch = null }) {
   const tabs = useMemo(() => buildLessonTabs(lesson), [lesson]);
   const videoTab = useMemo(() => getVideoTab(tabs), [tabs]);
   const exerciseTabs = useMemo(() => getExerciseTabs(tabs), [tabs]);
@@ -1548,6 +1554,7 @@ export function LessonTabbedContent({ lesson, courseId = '', isTeacher, dashboar
             </section>
           ) : !hasVideo ? null : (
             <LessonVideoPlayer
+              watch={watch}
               lesson={{
                 ...lesson,
                 videoUrl: videoContentTab.videoUrl || lesson?.videoUrl,
@@ -2584,8 +2591,13 @@ export default function LearningPage() {
   const [roomEditMode, setRoomEditMode] = useState(false);
   const [reorderStatus, setReorderStatus] = useState({ type: '', text: '' });
   const [lessonProgressMap, setLessonProgressMap] = useState({});
+  const [rewards, setRewards] = useState(null);
+  // Bài nộp chưa gửi được (mất mạng) để học viên bấm gửi lại.
+  const [unsentExercise, setUnsentExercise] = useState(null);
   const [progressSaving, setProgressSaving] = useState(false);
   const [progressError, setProgressError] = useState('');
+  // Lần lưu tiến độ bị hỏng ({ lesson, result }) để học viên bấm lưu lại.
+  const [unsavedProgress, setUnsavedProgress] = useState(null);
   const [assignmentSavingId, setAssignmentSavingId] = useState('');
   const [assignmentErrors, setAssignmentErrors] = useState({});
   const [lessonQuestionSaving, setLessonQuestionSaving] = useState(false);
@@ -2925,6 +2937,41 @@ export default function LearningPage() {
       ? [{ key: currentCourseId, title: currentCourse.title }, ...courseOptions]
       : courseOptions, [currentCourse, courseOptions, currentCourseId]);
   const isTeacher = currentRole === 'teacher' || currentRole === 'admin';
+
+  const rewardCourseId = currentCourse?.databaseId || '';
+  const accessToken = auth.session?.access_token || '';
+  const rewardCourseIdRef = useRef(rewardCourseId);
+  rewardCourseIdRef.current = rewardCourseId;
+  const accessTokenRef = useRef(accessToken);
+  accessTokenRef.current = accessToken;
+
+  // Cúp, chuỗi ngày học, chứng chỉ. Không áp dụng (giảng viên, chưa mua khóa) thì null.
+  useEffect(() => {
+    let active = true;
+    setRewards(null);
+    setUnsentExercise(null);
+    if (isTeacher) return undefined;
+    getCourseRewards(rewardCourseId, accessTokenRef.current).then((next) => {
+      if (active) setRewards(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [rewardCourseId, isTeacher, Boolean(accessToken)]);
+
+  function applyRewards(next) {
+    if (next && next.courseId === rewardCourseIdRef.current) setRewards(next);
+  }
+
+  async function sendExerciseForCups(submission) {
+    setUnsentExercise(null);
+    try {
+      applyRewards(await submitExerciseForCups(submission, accessToken));
+    } catch (error) {
+      console.warn('[sendExerciseForCups]', error?.message || error);
+      setUnsentExercise(submission);
+    }
+  }
   // Admin quản lý mọi khóa; giảng viên chỉ sửa khóa do mình phụ trách.
   // Không để UI hiện nút rồi để API từ chối khiến thao tác có vẻ không hoạt động.
   const canManageCurrentCourse = canManageCourse({
@@ -3474,19 +3521,20 @@ export default function LearningPage() {
     }
   }
 
-  async function handleMarkLessonComplete(result) {
-    if (!currentLesson) {
+  async function handleMarkLessonComplete(result, lesson = currentLesson) {
+    if (!lesson) {
       return;
     }
 
     setProgressSaving(true);
     setProgressError('');
+    setUnsavedProgress(null);
     try {
       const savedProgress = await saveLessonProgress({
         studentId: auth.user?.id,
         studentEmail: auth.user?.email,
         courseKey: currentCourseId,
-        lesson: currentLesson,
+        lesson,
         completed: true,
         score: result?.score,
         maxScore: result?.maxScore
@@ -3494,21 +3542,37 @@ export default function LearningPage() {
 
       setLessonProgressMap((previous) => ({
         ...previous,
-        [currentLesson.id]: savedProgress
+        [lesson.id]: savedProgress
       }));
       // Nộp lại bài tập chỉ cập nhật điểm/sao — không ghi thêm log hoàn thành.
-      if (auth.user?.id && !isCurrentLessonCompleted) {
-        void logActivity(auth.user.id, 'complete_lesson', currentLesson.id, currentLesson.title, {
+      if (auth.user?.id && !isLessonComplete(lesson, lessonProgressMap)) {
+        void logActivity(auth.user.id, 'complete_lesson', lesson.id, lesson.title, {
           courseKey: currentCourseId
         });
       }
     } catch (error) {
       // Trước đây lưu hỏng là im lặng: học viên tưởng đã xong, tải lại thì mất tiến độ.
       console.warn('[handleMarkLessonComplete]', error?.message || error);
-      setProgressError('Chưa lưu được tiến độ bài học. Kiểm tra kết nối mạng rồi bấm "Đánh dấu hoàn thành" để thử lại.');
+      setProgressError('Chưa lưu được tiến độ bài học. Kiểm tra kết nối mạng rồi bấm lưu lại.');
+      setUnsavedProgress({ lesson, result });
     } finally {
       setProgressSaving(false);
     }
+  }
+
+  // Bài có bài tập thì hoàn thành khi làm xong bài tập. Bài chỉ có video/bài đọc
+  // thì hoàn thành khi đủ giờ xem; bài không đo được giờ xem thì khi học viên
+  // chuyển sang bài tiếp theo.
+  function completeLessonWithoutExercises() {
+    if (currentLesson && !isCurrentLessonCompleted && !countLessonQuestions(buildLessonTabs(currentLesson))) {
+      void handleMarkLessonComplete();
+    }
+  }
+
+  function handleNextLessonClick() {
+    const cups = rewards?.lessons[currentLesson?.databaseId];
+    if (!cups?.hasVideo || cups.cups.includes('video')) completeLessonWithoutExercises();
+    handleGoToNextLesson();
   }
 
   // Học viên nộp bài luyện của bài học → lưu điểm (cho sao) và đánh dấu hoàn thành.
@@ -3536,6 +3600,14 @@ export default function LearningPage() {
     );
 
     void handleMarkLessonComplete(total);
+
+    if (rewards && currentLesson?.databaseId) {
+      void sendExerciseForCups({
+        lessonId: currentLesson.databaseId,
+        tabId: result?.tabId || '',
+        answers: result?.answers || {}
+      });
+    }
   }
 
   async function handleSubmitAssignment(assignment, answers, result) {
@@ -3773,6 +3845,7 @@ export default function LearningPage() {
             variant="sidebar"
             sections={sections}
             progressMap={lessonProgressMap}
+            cupMap={rewards?.lessons}
             selectedLessonId={selectedLessonId}
             onSelectLesson={handleSelectLesson}
             expandedSections={expandedSections}
@@ -3854,6 +3927,15 @@ export default function LearningPage() {
                 )}
               </div>
 
+              <LessonRewards
+                rewards={rewards}
+                lessonId={currentLesson.databaseId}
+                token={accessToken}
+                onChange={applyRewards}
+                submitError={unsentExercise ? 'Chưa ghi nhận được bài tập vừa làm.' : ''}
+                onRetrySubmit={() => void sendExerciseForCups(unsentExercise)}
+              />
+
               {/* Video và Bài tập là hai mục độc lập; bài tập trải ra theo tab con. */}
               <LessonTabbedContent
                 lesson={currentLesson}
@@ -3861,6 +3943,19 @@ export default function LearningPage() {
                 isTeacher={isTeacher}
                 dashboardPath={getDashboardPathForRole(currentRole)}
                 onExercisesSubmitted={handleLessonExercisesSubmitted}
+                watch={
+                  rewards?.lessons[currentLesson.databaseId]?.hasVideo
+                    ? {
+                        lessonId: currentLesson.databaseId,
+                        token: accessToken,
+                        hasCup: rewards.lessons[currentLesson.databaseId].cups.includes('video'),
+                        onEarned: (summary) => {
+                          applyRewards(summary);
+                          completeLessonWithoutExercises();
+                        }
+                      }
+                    : null
+                }
               />
 
               {canManageCurrentCourse && roomEditMode ? (
@@ -4234,22 +4329,24 @@ export default function LearningPage() {
                     <p>
                       {isCurrentLessonCompleted
                         ? 'Tiến độ đã được lưu cho tài khoản học viên này.'
-                        : 'Hoàn thành bài luyện rồi lưu tiến độ tại đây.'}
+                        : 'Học xong bài thì tiến độ tự động được lưu.'}
                     </p>
                     {progressError ? (
                       <p className="auth-message auth-message--error" role="alert">
-                        {progressError}
+                        {progressError}{' '}
+                        {unsavedProgress ? (
+                          <button
+                            type="button"
+                            className="button-ghost"
+                            onClick={() => void handleMarkLessonComplete(unsavedProgress.result, unsavedProgress.lesson)}
+                            disabled={progressSaving}
+                          >
+                            Lưu lại
+                          </button>
+                        ) : null}
                       </p>
                     ) : null}
                   </div>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={handleMarkLessonComplete}
-                    disabled={progressSaving || isCurrentLessonCompleted}
-                  >
-                    {progressSaving ? 'Đang lưu...' : isCurrentLessonCompleted ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}
-                  </button>
                   <button
                     type="button"
                     className="button-ghost"
@@ -4261,7 +4358,7 @@ export default function LearningPage() {
                   <button
                     type="button"
                     className="button learning-next-button"
-                    onClick={handleGoToNextLesson}
+                    onClick={handleNextLessonClick}
                     disabled={!nextLesson}
                   >
                     Bài tiếp theo

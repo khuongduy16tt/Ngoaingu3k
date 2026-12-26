@@ -103,6 +103,16 @@ Ghi chú vận hành:
 4. Add the site URL and redirect URLs for local dev and Vercel.
 5. Set the two `VITE_SUPABASE_*` env vars in local `.env` and Vercel.
 
+## Cúp, chuỗi ngày học, chứng chỉ
+
+1. Chạy `supabase/study-rewards-migration.sql` trong Supabase SQL editor. Chưa chạy thì web
+   giữ nguyên như cũ, phần này tự ẩn.
+2. Luật tính nằm ở `server/src/lib/studyRewards.js`: cúp video (xem 90% thời lượng), cúp bài
+   tập (đúng 90%), cúp tuyệt đối (đúng 100%); 2 cúp/ngày để nối chuỗi; 3 lượt khôi phục/tháng.
+3. Chứng chỉ cấp tự động khi mọi bài có cúp video + cúp bài tập và chuỗi dài nhất đạt số bài của
+   khóa (không quá số ngày của gói). Admin xem ở mục **Hoàn học phí**; dòng "Hoàn học phí" cũng
+   được gửi về Google Sheet tư vấn.
+
 ## Consultation form (Google Sheets)
 
 The homepage hero has a "Đăng ký tư vấn" form (`POST /api/leads/consultation`

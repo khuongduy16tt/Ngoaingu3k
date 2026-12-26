@@ -64,3 +64,6 @@
 
 /* Trang /test — bài test trình độ miễn phí. */
 @import './pages/placement-test.css';
+
+/* Cúp, chuỗi ngày học, chứng chỉ. */
+@import './components/rewards.css';

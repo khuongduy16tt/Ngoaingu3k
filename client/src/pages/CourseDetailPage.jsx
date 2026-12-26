@@ -17,6 +17,7 @@ import { AddToCartButton } from '../components/AddToCartButton';
 import { handleRemoteImageError, supabaseImageSrcSet, supabaseImageUrl } from '../lib/imageCdn';
 import { getLessonProgress } from '../lib/progressService';
 import { isLessonComplete } from '../lib/lessonStars';
+import { getCourseRewards } from '../lib/rewardsService';
 import { getEffectiveRole } from '../lib/permissions';
 import { useAuth } from '../providers/AuthProvider';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -53,6 +54,7 @@ export default function CourseDetailPage() {
   const [paymentCheckNote, setPaymentCheckNote] = useState('');
   const [feedback, setFeedback] = useState('');
   const [lessonProgressMap, setLessonProgressMap] = useState({});
+  const [rewards, setRewards] = useState(null);
   const [withTutoring, setWithTutoring] = useState(false);
   const [tutoringCourseIds, setTutoringCourseIds] = useState([]);
   // Màn QR mở ngay khi bấm mua, trong lúc server còn đang tạo mã.
@@ -185,6 +187,17 @@ export default function CourseDetailPage() {
       alive = false;
     };
   }, [auth.user?.id, auth.user?.email, course?.id, courseLessons]);
+
+  useEffect(() => {
+    let alive = true;
+    setRewards(null);
+    getCourseRewards(course?.databaseId, auth.session?.access_token).then((next) => {
+      if (alive) setRewards(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [course?.databaseId, auth.session?.access_token]);
 
   // Nhịp tự hỏi chạy ngầm, không đổi chữ trên màn hình; chỉ khi học viên bấm
   // "Kiểm tra ngay" mới hiện "Đang kiểm tra..." và báo kết quả.
@@ -492,6 +505,7 @@ export default function CourseDetailPage() {
         <CourseLessonList
           sections={sectionPagination.pageItems}
           progressMap={lessonProgressMap}
+          cupMap={rewards?.lessons}
           sectionOffset={(sectionPagination.page - 1) * sectionPagination.pageSize}
           totalLessonsCount={courseLessons.length}
           completedLessonsCount={courseLessons.filter((lesson) => isLessonComplete(lesson, lessonProgressMap)).length}

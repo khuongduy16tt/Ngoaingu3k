@@ -139,7 +139,12 @@ describe('LessonExercisePreview', () => {
     fireEvent.click(checkQ2);
 
     expect(onSubmitted).toHaveBeenCalledTimes(1);
-    expect(onSubmitted).toHaveBeenCalledWith({ score: 2, maxScore: 2, tabId: '' });
+    expect(onSubmitted).toHaveBeenCalledWith({
+      score: 2,
+      maxScore: 2,
+      tabId: '',
+      answers: { q1: 'A', q2: 'true' }
+    });
     expect(screen.getByText('Kết quả: 2/2 điểm')).toBeInTheDocument();
   });
 });

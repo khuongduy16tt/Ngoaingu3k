@@ -1,0 +1,157 @@
+/* Cúp, chuỗi ngày học, giờ xem video, trang chứng chỉ. Phẳng, góc vuông. */
+.rewards {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.rewards p {
+  margin: 0;
+}
+
+.rewards__cups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rewards__cups li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rewards__cups li.is-earned {
+  border-color: var(--color-success);
+}
+
+.rewards__cups small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.rewards__cups .is-earned small {
+  color: var(--color-success-text);
+}
+
+.rewards__cup-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--color-border-strong);
+}
+
+.rewards__cups .is-earned .rewards__cup-icon {
+  color: #d99a1c;
+}
+
+.rewards__streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+
+.rewards__streak > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.rewards__streak strong {
+  font-size: 18px;
+}
+
+.rewards__goal {
+  color: var(--color-text-secondary);
+}
+
+.rewards__error {
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.watch-progress {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.watch-progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.watch-progress__head strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-progress__bar {
+  height: 8px;
+  overflow: hidden;
+  background: var(--color-background-alt);
+}
+
+.watch-progress__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-success);
+  transform-origin: left;
+}
+
+.student-course-links li .student-course-links__rewards {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.certificate-page {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.certificate-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.certificate-page__head h1,
+.certificate-page__head p {
+  margin: 0;
+}
+
+.certificate-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+}
+
+/* Cúp của từng bài đứng thẳng lề với tên bài (hàng cúp của chương thì dồn phải). */
+.lesson-list-item__copy .lesson-list__trophies {
+  margin-left: 0;
+}

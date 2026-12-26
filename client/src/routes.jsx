@@ -28,6 +28,7 @@ const FlashcardsPage = lazy(() => import('./pages/FlashcardsPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const PlacementTestPage = lazy(() => import('./pages/PlacementTestPage'));
 const HskTestPage = lazy(() => import('./pages/HskTestPage'));
+const CertificatePage = lazy(() => import('./pages/CertificatePage'));
 
 function LoadingScreen() {
   return (
@@ -178,6 +179,14 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['student', 'teacher', 'admin']}>
               <ExamRoomPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/certificate/:courseId"
+          element={
+            <ProtectedRoute allowedRoles={['student']}>
+              <CertificatePage />
             </ProtectedRoute>
           }
         />

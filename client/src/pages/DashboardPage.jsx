@@ -88,6 +88,8 @@ import { uploadCourseImage } from '../lib/storageService';
 import { TeacherExamPanel } from './dashboard/TeacherExamPanel';
 import { AdminExamResultsPanel } from './dashboard/AdminExamResultsPanel';
 import { AdminComboPanel } from './dashboard/AdminComboPanel';
+import { AdminRefundPanel } from './dashboard/AdminRefundPanel';
+import { getCourseRewards } from '../lib/rewardsService';
 import { AdminCreateAccountPanel } from './dashboard/AdminCreateAccountPanel';
 import { getDisplayLogin } from '../lib/accountLogin';
 import { toFriendlyError } from '../lib/friendlyError';
@@ -319,6 +321,7 @@ export function StudentDashboardPage() {
   const [assignments, setAssignments] = useState([]);
   const [ownedCourses, setOwnedCourses] = useState([]);
   const [ownedCount, setOwnedCount] = useState(0);
+  const [rewardsByCourse, setRewardsByCourse] = useState({});
   const [stats, setStats] = useState({ averageScore: null, streakDays: 0 });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -375,6 +378,27 @@ export function StudentDashboardPage() {
     };
   }, [auth.user?.id, email, reloadKey]);
 
+  useEffect(() => {
+    let active = true;
+    Promise.all(ownedCourses.map((course) => getCourseRewards(course.databaseId, auth.session?.access_token))).then(
+      (results) => {
+        if (!active) return;
+        setRewardsByCourse(
+          Object.fromEntries(ownedCourses.map((course, index) => [course.id, results[index]]).filter(([, item]) => item))
+        );
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [ownedCourses, auth.session?.access_token]);
+
+  // Chuỗi theo luật 2 cúp mỗi ngày; chưa có dữ liệu cúp thì giữ cách tính cũ.
+  const rewardList = Object.values(rewardsByCourse);
+  const streakDays = rewardList.length
+    ? Math.max(...rewardList.map((item) => item.streak.current))
+    : stats.streakDays;
+
   const metrics = useMemo(
     () => [
       { label: 'Khóa đã sở hữu', value: String(ownedCount) },
@@ -382,9 +406,9 @@ export function StudentDashboardPage() {
       // Chưa nộp bài nào chấm điểm thì để gạch ngang, không hiện 0% vì hai
       // trạng thái đó khác hẳn nhau với học viên.
       { label: 'Điểm trung bình', value: stats.averageScore === null ? '—' : `${stats.averageScore}%` },
-      { label: 'Chuỗi học tập', value: stats.streakDays > 0 ? `${stats.streakDays} ngày` : '—' }
+      { label: 'Chuỗi học tập', value: streakDays > 0 ? `${streakDays} ngày` : '—' }
     ],
-    [assignments.length, ownedCount, stats.averageScore, stats.streakDays]
+    [assignments.length, ownedCount, stats.averageScore, streakDays]
   );
   const assignmentPagination = usePagination(assignments, {
     pageSize: 4,
@@ -438,7 +462,20 @@ export function StudentDashboardPage() {
             <ul className="student-course-links">
               {ownedCourses.map((course) => (
                 <li key={course.id}>
-                  <span>{course.title}</span>
+                  <span>
+                    {course.title}
+                    {rewardsByCourse[course.id] ? (
+                      <small className="student-course-links__rewards">
+                        Chuỗi {rewardsByCourse[course.id].streak.current} ngày · Đã đạt{' '}
+                        {rewardsByCourse[course.id].completion.done}/{rewardsByCourse[course.id].completion.total} cúp bắt buộc
+                      </small>
+                    ) : null}
+                  </span>
+                  {rewardsByCourse[course.id]?.certificate ? (
+                    <Link className="button-ghost" to={`/certificate/${rewardsByCourse[course.id].courseId}`}>
+                      Chứng chỉ
+                    </Link>
+                  ) : null}
                   <Link className="button" to={`/learn/${course.id}`}>
                     Vào học
                   </Link>
@@ -3786,6 +3823,7 @@ const ADMIN_SECTIONS = [
   { id: 'khoa-bai', label: 'Khóa & bài học' },
   { id: 'combo', label: 'Combo & giảm giá' },
   { id: 'de-thi', label: 'Đề thi & kết quả' },
+  { id: 'hoan-hoc-phi', label: 'Hoàn học phí' },
   { id: 'he-thong', label: 'Hệ thống' }
 ];
 
@@ -4721,6 +4759,8 @@ export function AdminDashboardPage() {
       ) : null}
 
       {adminSection === 'de-thi' ? <AdminExamResultsPanel /> : null}
+
+      {adminSection === 'hoan-hoc-phi' ? <AdminRefundPanel token={auth.session?.access_token} /> : null}
 
       {adminSection === 'combo' ? <AdminComboPanel courses={adminData.courses} /> : null}
 

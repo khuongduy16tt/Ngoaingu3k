@@ -7,6 +7,7 @@ import {
   getSectionTrophies,
   isLessonComplete
 } from '../lib/lessonStars';
+import { sumCups } from '../lib/rewardsService';
 
 function StarIcon({ className }) {
   return (
@@ -16,7 +17,7 @@ function StarIcon({ className }) {
   );
 }
 
-function TrophyIcon({ className }) {
+export function TrophyIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path d="M7.4 3.6h9.2v4.1a4.6 4.6 0 0 1-9.2 0V3.6Z" fill="currentColor" />
@@ -111,6 +112,8 @@ function TrophyRow({ value, max = MAX_SECTION_TROPHIES }) {
 export function CourseLessonList({
   sections = [],
   progressMap = {},
+  // Cúp từng bài (khóa đã mua). Không truyền thì hiện sao theo điểm như cũ.
+  cupMap = null,
   heading = 'Danh sách bài học',
   variant = 'wide',
   sectionOffset = 0,
@@ -235,7 +238,8 @@ export function CourseLessonList({
             const isExpanded = expandedMap[sectionIndex] ?? index === 0;
             const doneCount = lessons.filter((lesson) => isLessonComplete(lesson, progressMap)).length;
             const sectionStars = getSectionStars(section, progressMap);
-            const trophies = getSectionTrophies(sectionStars);
+            const sectionCups = cupMap ? sumCups(lessons, cupMap) : null;
+            const trophies = getSectionTrophies(sectionCups || sectionStars);
             const isComplete = lessons.length > 0 && doneCount === lessons.length;
             const isStarted = doneCount > 0 && !isComplete;
             const donePercent = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
@@ -324,8 +328,16 @@ export function CourseLessonList({
                         {doneCount}/{lessons.length} bài
                       </span>
                       <span className="lesson-list-section__score">
-                        <StarIcon className="lesson-list__star is-earned" />
-                        {sectionStars.earned}/{sectionStars.max}
+                        {sectionCups ? (
+                          <>
+                            {sectionCups.earned}/{sectionCups.max} cúp
+                          </>
+                        ) : (
+                          <>
+                            <StarIcon className="lesson-list__star is-earned" />
+                            {sectionStars.earned}/{sectionStars.max}
+                          </>
+                        )}
                       </span>
                     </span>
                   </span>
@@ -368,6 +380,7 @@ export function CourseLessonList({
                       lessons.map((lesson, lessonIndex) => {
                         const isDone = isLessonComplete(lesson, progressMap);
                         const stars = getLessonStars(lesson, progressMap);
+                        const lessonCups = cupMap ? sumCups([lesson], cupMap) : null;
                         const isLocked = !isDone && lesson.status === 'locked';
                         const className = `lesson-list-item ${isDone ? 'is-done' : ''} ${
                           isLocked ? 'is-locked' : ''
@@ -380,7 +393,11 @@ export function CourseLessonList({
                             </span>
                             <span className="lesson-list-item__copy">
                               <strong>{lesson.title}</strong>
-                              <StarRow value={stars} />
+                              {lessonCups ? (
+                                lessonCups.max ? <TrophyRow value={lessonCups.earned} max={lessonCups.max} /> : null
+                              ) : (
+                                <StarRow value={stars} />
+                              )}
                             </span>
                           </>
                         );
