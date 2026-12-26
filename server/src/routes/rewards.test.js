@@ -157,6 +157,19 @@ describe('/api/rewards', () => {
     expect(done.body.summary.lessons[LESSON_1].cups).toEqual(['video']);
   });
 
+  it('xem tiếp sau khi tạm dừng thì không cộng khoảng nghỉ; trả về cả độ dài video', async () => {
+    await api('POST', '/watch', { lessonId: LESSON_1, resumed: true });
+    const row = db.tables.lesson_study[0];
+    row.watched_seconds = 10;
+    row.last_ping_at = new Date(Date.now() - 20000).toISOString();
+    const resumed = await api('POST', '/watch', { lessonId: LESSON_1, resumed: true });
+    expect(resumed.body).toMatchObject({ watchedSeconds: 10, requiredSeconds: 90, durationSeconds: 100 });
+
+    row.last_ping_at = new Date(Date.now() - 20000).toISOString();
+    expect((await api('POST', '/watch', { lessonId: LESSON_1 })).body.watchedSeconds).toBe(30);
+    expect((await api('GET', `/watch/${LESSON_1}`)).body.durationSeconds).toBe(100);
+  });
+
   it('nghỉ một ngày thì khôi phục được, chỉ trong số lượt còn lại', async () => {
     const day = addDays(vnDay(), -2);
     db.tables.lesson_cups = ['video', 'exercise'].map((kind) => ({

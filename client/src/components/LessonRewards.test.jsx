@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as service from '../lib/rewardsService';
 import { CourseLessonList } from './CourseLessonList';
+import { getLessonPath } from '../lib/lessonStars';
 import { LessonRewards, WatchProgress } from './LessonRewards';
 
 const rewards = {
@@ -51,9 +52,64 @@ describe('LessonRewards', () => {
   });
 });
 
+describe('Học theo lộ trình', () => {
+  const lessons = ['l1', 'l2', 'l3', 'l4'].map((id) => ({ id, title: `Bài ${id}` }));
+
+  it('mở bài đã xong và bài kế tiếp, khóa phần còn lại', () => {
+    expect([...getLessonPath(lessons, {}).lockedIds]).toEqual(['l2', 'l3', 'l4']);
+    const path = getLessonPath(lessons, { l1: { completed: true }, l3: { completed: true } });
+    expect(path.current.id).toBe('l2');
+    expect([...path.lockedIds]).toEqual(['l4']);
+  });
+
+  it('bài đang khóa không bấm được', () => {
+    const onSelect = vi.fn();
+    render(
+      <CourseLessonList
+        sections={[{ title: 'C1', lessons }]}
+        onSelectLesson={onSelect}
+        lockedLessonIds={getLessonPath(lessons, {}).lockedIds}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Bài l2/ }));
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Bài l1/ }));
+    expect(onSelect).toHaveBeenCalledWith('l1');
+  });
+});
+
 describe('WatchProgress', () => {
+  it('hiện theo độ dài thật của video và ngừng đếm khi rời trang', async () => {
+    vi.useFakeTimers();
+    const state = { watchedSeconds: 0, requiredSeconds: 441, durationSeconds: 489 };
+    vi.spyOn(service, 'getWatchProgress').mockResolvedValue(state);
+    const report = vi.spyOn(service, 'reportWatching').mockResolvedValue(state);
+    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    render(<Player />);
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    screen.getByTitle('video').focus();
+    await act(async () => vi.advanceTimersByTimeAsync(500));
+    await act(async () => vi.advanceTimersByTimeAsync(10000));
+    expect(screen.getByText(/0:10 \/ 8:09/)).toBeTruthy();
+    expect(report).toHaveBeenLastCalledWith('l1', 't', { resumed: true });
+
+    report.mockResolvedValue({ ...state, watchedSeconds: 10 });
+    focus.mockReturnValue(false);
+    await act(async () => vi.advanceTimersByTimeAsync(60000));
+    expect(report).toHaveBeenCalledTimes(2);
+    expect(report).toHaveBeenLastCalledWith('l1', 't', { resumed: false });
+    expect(screen.getByText(/0:10 \/ 8:09/)).toBeTruthy();
+    expect(screen.getByText(/tạm dừng tính giờ/)).toBeTruthy();
+
+    focus.mockReturnValue(true);
+    await act(async () => vi.advanceTimersByTimeAsync(5500));
+    expect(report).toHaveBeenLastCalledWith('l1', 't', { resumed: true });
+    expect(screen.getByText(/0:15 \/ 8:09/)).toBeTruthy();
+  });
+
   it('chỉ tính giờ sau khi bấm vào video và báo khi đủ cúp', async () => {
     vi.useFakeTimers();
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     vi.spyOn(service, 'getWatchProgress').mockResolvedValue({ watchedSeconds: 0, requiredSeconds: 60 });
     const report = vi.spyOn(service, 'reportWatching').mockResolvedValue({ watchedSeconds: 0, requiredSeconds: 60 });
     const onEarned = vi.fn();

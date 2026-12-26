@@ -5,6 +5,7 @@ import { toFriendlyError } from '../lib/friendlyError';
 import { TrophyIcon } from './CourseLessonList';
 
 const REPORT_EVERY_SECONDS = 20;
+const TICK_MS = 500;
 
 const CUP_LABELS = {
   video: 'Xem 90% video',
@@ -100,17 +101,23 @@ function formatMinutes(seconds) {
 }
 
 /**
- * Đếm thời gian xem video. Trang không đọc được bên trong khung phát Google
- * Drive, nên coi là đang xem khi học viên đã bấm vào khung phát và tab đang mở.
+ * Đếm thời gian xem video. Khung phát Google Drive không cho trang biết video
+ * đang chạy hay dừng, nên coi là đang xem khi học viên đã bấm vào khung phát và
+ * đang ở trang này; sang tab hay cửa sổ khác thì ngừng đếm.
  */
 export function WatchProgress({ iframeRef, lessonId, token, hasCup, onEarned }) {
   const [progress, setProgress] = useState(null);
   const [extraSeconds, setExtraSeconds] = useState(0);
   const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [earned, setEarned] = useState(false);
   const [offline, setOffline] = useState(false);
   const onEarnedRef = useRef(onEarned);
   onEarnedRef.current = onEarned;
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
 
   const enabled = Boolean(progress);
 
@@ -119,86 +126,116 @@ export function WatchProgress({ iframeRef, lessonId, token, hasCup, onEarned }) 
     setProgress(null);
     setExtraSeconds(0);
     setStarted(false);
+    setPaused(false);
     setEarned(false);
     setOffline(false);
-    getWatchProgress(lessonId, token)
+    getWatchProgress(lessonId, tokenRef.current)
       .then((result) => active && setProgress(result))
       .catch((error) => console.warn('[getWatchProgress]', error?.message || error));
     return () => {
       active = false;
     };
-    // Token tự làm mới giữa chừng không được xóa phần đang đếm.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
 
   useEffect(() => {
     if (!enabled || started) return undefined;
     const timer = window.setInterval(() => {
       if (iframeRef.current && document.activeElement === iframeRef.current) setStarted(true);
-    }, 500);
+    }, TICK_MS);
     return () => window.clearInterval(timer);
   }, [enabled, started, iframeRef]);
 
   useEffect(() => {
     if (!enabled || !started || earned) return undefined;
     let active = true;
-    let seconds = 0;
-    let sending = false;
+    // Giờ xem (ms) chưa được máy chủ ghi nhận.
+    let pendingMs = 0;
+    let watching = false;
+    let lastTick = Date.now();
+    let lastReport = 0;
+    // Gửi lần lượt: báo "tạm dừng" phải tới trước báo "xem tiếp".
+    let queue = Promise.resolve();
 
-    async function report() {
-      if (sending) return;
-      sending = true;
-      try {
-        const result = await reportWatching(lessonId, token);
-        if (!active || !result) return;
-        setOffline(false);
-        setProgress(result);
-        setExtraSeconds(0);
-        if (result.earned) {
-          setEarned(true);
-          onEarnedRef.current?.(result.summary);
+    function report(resumed = false) {
+      const sentMs = pendingMs;
+      lastReport = Date.now();
+      queue = queue.then(async () => {
+        if (!active) return;
+        try {
+          const result = await reportWatching(lessonId, tokenRef.current, { resumed });
+          if (!active || !result) return;
+          setOffline(false);
+          setProgress(result);
+          // Phần xem thêm trong lúc chờ trả lời vẫn được giữ lại.
+          pendingMs = Math.max(0, pendingMs - sentMs);
+          setExtraSeconds(pendingMs / 1000);
+          if (result.earned) {
+            setEarned(true);
+            onEarnedRef.current?.(result.summary);
+          }
+        } catch (error) {
+          console.warn('[reportWatching]', error?.message || error);
+          if (active) setOffline(true);
         }
-      } catch (error) {
-        console.warn('[reportWatching]', error?.message || error);
-        if (active) setOffline(true);
-      } finally {
-        sending = false;
-      }
+      });
     }
 
-    void report();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      seconds += 1;
-      setExtraSeconds((value) => value + 1);
-      if (seconds % REPORT_EVERY_SECONDS === 0) void report();
-    }, 1000);
+    function tick() {
+      const now = Date.now();
+      const isHere = document.visibilityState === 'visible' && document.hasFocus();
+      if (watching) {
+        pendingMs += now - lastTick;
+        setExtraSeconds(pendingMs / 1000);
+      }
+      lastTick = now;
+
+      if (isHere !== watching) {
+        watching = isHere;
+        setPaused(!isHere);
+        report(isHere);
+        return;
+      }
+      if (!watching) return;
+
+      const { watchedSeconds, requiredSeconds } = progressRef.current;
+      const isEnough = watchedSeconds + pendingMs / 1000 >= requiredSeconds;
+      if (now - lastReport >= (isEnough ? 5 : REPORT_EVERY_SECONDS) * 1000) report();
+    }
+
+    tick();
+    const timer = window.setInterval(tick, TICK_MS);
     return () => {
       active = false;
       window.clearInterval(timer);
     };
-  }, [enabled, started, earned, lessonId, token]);
+  }, [enabled, started, earned, lessonId]);
 
   if (!progress) return null;
 
   const { requiredSeconds } = progress;
-  const watched = Math.min(progress.watchedSeconds + (earned ? 0 : extraSeconds), requiredSeconds);
+  // Hiện theo độ dài thật của video cho khớp đồng hồ trên khung phát; không đọc
+  // được độ dài thì hiện theo số phút cần xem.
+  const totalSeconds = Math.max(progress.durationSeconds || 0, requiredSeconds);
+  const watched = Math.min(progress.watchedSeconds + (earned ? 0 : extraSeconds), totalSeconds);
+  const goal = `Xem đủ ${formatMinutes(requiredSeconds)} để nhận cúp.`;
   const hint = earned
     ? 'Bạn đã nhận cúp video cho hôm nay.'
     : offline
       ? 'Mất kết nối, thời gian xem đang tạm dừng.'
-      : hasCup
-        ? 'Bạn đã có cúp video của bài này. Xem lại để tính cúp cho hôm nay.'
-        : started
-          ? 'Đang tính giờ xem. Tua video không làm tăng thời gian.'
-          : 'Bấm phát video để bắt đầu tính giờ. Tua video không làm tăng thời gian.';
+      : started && paused
+        ? 'Đã tạm dừng tính giờ vì bạn rời trang. Bấm vào trang này để tính tiếp.'
+        : hasCup
+          ? 'Bạn đã có cúp video của bài này. Xem lại để tính cúp cho hôm nay.'
+          : started
+            ? `Đang tính giờ xem. ${goal} Tua video không làm tăng thời gian.`
+            : `Bấm phát video để bắt đầu tính giờ. ${goal} Tua video không làm tăng thời gian.`;
 
   return (
     <div className="watch-progress">
       <div className="watch-progress__head">
         <span role="status">{hint}</span>
         <strong>
-          {formatMinutes(watched)} / {formatMinutes(requiredSeconds)}
+          Đã xem {formatMinutes(watched)} / {formatMinutes(totalSeconds)}
         </strong>
       </div>
       <div
@@ -206,10 +243,10 @@ export function WatchProgress({ iframeRef, lessonId, token, hasCup, onEarned }) 
         role="progressbar"
         aria-label="Thời gian đã xem video"
         aria-valuemin={0}
-        aria-valuemax={requiredSeconds}
+        aria-valuemax={totalSeconds}
         aria-valuenow={Math.floor(watched)}
       >
-        <span style={{ transform: `scaleX(${requiredSeconds ? watched / requiredSeconds : 0})` }} />
+        <span style={{ transform: `scaleX(${totalSeconds ? watched / totalSeconds : 0})` }} />
       </div>
     </div>
   );

@@ -160,7 +160,9 @@ export function getExerciseCups(tabs, scores = {}) {
 /** Số giây được cộng cho một lần báo: thời gian thật từ lần báo trước của học viên. */
 export function getWatchCredit(lastPingAt, now = new Date()) {
   if (!lastPingAt) return 0;
-  const gap = Math.floor((new Date(now).getTime() - new Date(lastPingAt).getTime()) / 1000);
+  // Làm tròn chứ không cắt bỏ phần lẻ: cắt thì mỗi lần báo hụt tới 1 giây, giờ
+  // xem tụt dần so với đồng hồ của video.
+  const gap = Math.round((new Date(now).getTime() - new Date(lastPingAt).getTime()) / 1000);
   return gap > 0 && gap <= MAX_PING_GAP_SECONDS ? gap : 0;
 }
 

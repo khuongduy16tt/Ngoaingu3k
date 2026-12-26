@@ -339,14 +339,19 @@ router.get('/watch/:lessonId', requireAuth, handle(async (req, res) => {
   if (!context) return undefined;
   const { lesson, study } = context;
   if (!lesson.hasVideo) return res.json({ enabled: false });
+  const duration = await getVideoSeconds(lesson.fileId);
   return res.json({
     enabled: true,
     watchedSeconds: study?.watched_seconds || 0,
-    requiredSeconds: getRequiredWatchSeconds(await getVideoSeconds(lesson.fileId))
+    requiredSeconds: getRequiredWatchSeconds(duration),
+    durationSeconds: duration
   });
 }));
 
-/** POST /api/rewards/watch { lessonId } — báo "đang xem"; máy chủ tự tính giờ. */
+/**
+ * POST /api/rewards/watch { lessonId, resumed } — báo "đang xem"; máy chủ tự tính giờ.
+ * `resumed`: vừa bắt đầu hoặc vừa xem tiếp, không cộng khoảng nghỉ trước đó.
+ */
 router.post('/watch', requireAuth, handle(async (req, res) => {
   const context = await loadLessonContext(req, res);
   if (!context) return undefined;
@@ -369,7 +374,7 @@ router.post('/watch', requireAuth, handle(async (req, res) => {
     getVideoSeconds(lesson.fileId)
   ]);
   const requiredSeconds = getRequiredWatchSeconds(duration);
-  const watched = (study?.watched_seconds || 0) + getWatchCredit(latest?.last_ping_at, now);
+  const watched = (study?.watched_seconds || 0) + (req.body?.resumed ? 0 : getWatchCredit(latest?.last_ping_at, now));
   const earned = watched >= requiredSeconds;
 
   if (earned) await addCups(req.user.id, course.id, lesson.id, ['video']);
@@ -384,6 +389,7 @@ router.post('/watch', requireAuth, handle(async (req, res) => {
     earned,
     watchedSeconds: earned ? requiredSeconds : watched,
     requiredSeconds,
+    durationSeconds: duration,
     ...(earned ? { summary: await buildSummary(req.user.id, course) } : {})
   });
 }));

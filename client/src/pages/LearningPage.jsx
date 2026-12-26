@@ -39,7 +39,6 @@ import {
 } from '../lib/lessonQuestions';
 import {
   buildLessonTabs,
-  countLessonQuestions,
   countLessonTabQuestions,
   createExerciseTab,
   flattenLessonTabExercises,
@@ -48,7 +47,7 @@ import {
   serializeLessonTabs
 } from '../lib/lessonTabs';
 import { CHINESE_STROKES, getStrokeById } from '../lib/strokes';
-import { isLessonComplete } from '../lib/lessonStars';
+import { getLessonPath, isLessonComplete } from '../lib/lessonStars';
 import { getCourseRewards, submitExerciseForCups } from '../lib/rewardsService';
 import { LessonRewards, WatchProgress } from '../components/LessonRewards';
 import { CourseLessonList } from '../components/CourseLessonList';
@@ -2591,6 +2590,8 @@ export default function LearningPage() {
   const [roomEditMode, setRoomEditMode] = useState(false);
   const [reorderStatus, setReorderStatus] = useState({ type: '', text: '' });
   const [lessonProgressMap, setLessonProgressMap] = useState({});
+  // Khóa đã tải xong tiến độ: chưa tải xong thì chưa khóa bài nào, tránh nháy ổ khóa.
+  const [progressCourseId, setProgressCourseId] = useState('');
   const [rewards, setRewards] = useState(null);
   // Bài nộp chưa gửi được (mất mạng) để học viên bấm gửi lại.
   const [unsentExercise, setUnsentExercise] = useState(null);
@@ -2899,6 +2900,7 @@ export default function LearningPage() {
 
       if (active) {
         setLessonProgressMap(nextProgress);
+        setProgressCourseId(currentCourse.id);
       }
     }
 
@@ -3013,12 +3015,46 @@ export default function LearningPage() {
   const completedLessonCount = useMemo(() => lessons.filter((lesson) => isLessonComplete(lesson, lessonProgressMap)).length, [lessons, lessonProgressMap]);
   const lessonProgress = useMemo(() => lessons.length ? Math.round((completedLessonCount / lessons.length) * 100) : 0, [lessons.length, completedLessonCount]);
   const isCurrentLessonCompleted = useMemo(() => currentLesson ? isLessonComplete(currentLesson, lessonProgressMap) : false, [currentLesson, lessonProgressMap]);
+  // Học viên học theo lộ trình: xong bài này mới mở bài kế tiếp. Giảng viên và
+  // bài được giao riêng thì không bị khóa.
+  const lessonPath = useMemo(() => {
+    const path = getLessonPath(lessons, lessonProgressMap);
+    if (isTeacher || !hasPurchasedCourse || progressCourseId !== currentCourse?.id) {
+      return { ...path, lockedIds: new Set() };
+    }
+    const assignedTitles = new Set(visibleAssignments.map((assignment) => assignment.lessonTitle));
+    lessons.forEach((lesson) => {
+      if (assignedTitles.has(lesson.title)) path.lockedIds.delete(lesson.id);
+    });
+    return path;
+  }, [lessons, lessonProgressMap, isTeacher, hasPurchasedCourse, progressCourseId, currentCourse?.id, visibleAssignments]);
+  const isCurrentLessonLocked = Boolean(currentLesson && lessonPath.lockedIds.has(currentLesson.id));
+  // Câu luyện đọc không có gì để nộp nên không tính là bài tập phải làm.
+  const currentLessonHasExercises = useMemo(
+    () =>
+      Boolean(currentLesson) &&
+      buildLessonTabs(currentLesson).some((tab) => (tab.exercises || []).some((question) => question?.type !== 'reading')),
+    [currentLesson]
+  );
+  const currentLessonCups = rewards?.lessons[currentLesson?.databaseId];
+  const canFinishOnNext =
+    !currentLessonHasExercises && (!currentLessonCups?.hasVideo || currentLessonCups.cups.includes('video'));
   const currentLessonStatusLabel = isCurrentLessonCompleted
     ? 'Đã xong'
     : currentLesson?.status === 'locked'
       ? 'Đang khóa'
       : 'Đang học';
   const nextLesson = useMemo(() => lessonIndex >= 0 ? lessons[lessonIndex + 1] : lessons[1], [lessonIndex, lessons]);
+  // Vì sao chưa sang được bài kế tiếp (rỗng = sang được).
+  const nextLessonBlocker = !nextLesson || !lessonPath.lockedIds.has(nextLesson.id)
+    ? ''
+    : lessonPath.current && lessonPath.current.id !== currentLesson?.id
+      ? `Học xong bài "${lessonPath.current.title}" để mở bài tiếp theo.`
+      : canFinishOnNext
+        ? ''
+        : currentLessonHasExercises
+          ? 'Làm xong bài tập của bài này để mở bài tiếp theo.'
+          : 'Xem đủ 90% video để mở bài tiếp theo.';
   const previousLesson = useMemo(() => (lessonIndex > 0 ? lessons[lessonIndex - 1] : null), [lessonIndex, lessons]);
   // Nhóm theo sectionIndex (ổn định) chứ không theo title (chuỗi có thể trùng
   // giữa 2 chương) — cần để tick "hoàn thành chương" không gộp nhầm 2 chương
@@ -3523,7 +3559,7 @@ export default function LearningPage() {
 
   async function handleMarkLessonComplete(result, lesson = currentLesson) {
     if (!lesson) {
-      return;
+      return false;
     }
 
     setProgressSaving(true);
@@ -3550,11 +3586,13 @@ export default function LearningPage() {
           courseKey: currentCourseId
         });
       }
+      return true;
     } catch (error) {
       // Trước đây lưu hỏng là im lặng: học viên tưởng đã xong, tải lại thì mất tiến độ.
       console.warn('[handleMarkLessonComplete]', error?.message || error);
       setProgressError('Chưa lưu được tiến độ bài học. Kiểm tra kết nối mạng rồi bấm lưu lại.');
       setUnsavedProgress({ lesson, result });
+      return false;
     } finally {
       setProgressSaving(false);
     }
@@ -3564,14 +3602,14 @@ export default function LearningPage() {
   // thì hoàn thành khi đủ giờ xem; bài không đo được giờ xem thì khi học viên
   // chuyển sang bài tiếp theo.
   function completeLessonWithoutExercises() {
-    if (currentLesson && !isCurrentLessonCompleted && !countLessonQuestions(buildLessonTabs(currentLesson))) {
+    if (currentLesson && !isCurrentLessonCompleted && !currentLessonHasExercises) {
       void handleMarkLessonComplete();
     }
   }
 
-  function handleNextLessonClick() {
-    const cups = rewards?.lessons[currentLesson?.databaseId];
-    if (!cups?.hasVideo || cups.cups.includes('video')) completeLessonWithoutExercises();
+  async function handleNextLessonClick() {
+    // Lưu xong mới chuyển, không thì bài kế tiếp vẫn còn khóa lúc vừa mở.
+    if (!isCurrentLessonCompleted && canFinishOnNext && !(await handleMarkLessonComplete())) return;
     handleGoToNextLesson();
   }
 
@@ -3848,6 +3886,7 @@ export default function LearningPage() {
             cupMap={rewards?.lessons}
             selectedLessonId={selectedLessonId}
             onSelectLesson={handleSelectLesson}
+            lockedLessonIds={lessonPath.lockedIds}
             expandedSections={expandedSections}
             onToggleSection={(sectionIndex) =>
               setExpandedSections((prev) => ({
@@ -3879,6 +3918,17 @@ export default function LearningPage() {
         <div className="learning-stage" ref={learningStageRef}>
           {showStrokePractice ? (
             <StrokePractice />
+          ) : hasLessonAccess && isCurrentLessonLocked ? (
+            <section className="content-card content-card--enterprise lesson-lock">
+              <span className="eyebrow">Chưa tới lượt</span>
+              <h2>{currentLesson.title}</h2>
+              <p>Khóa học đi theo lộ trình. Học xong bài "{lessonPath.current?.title}" và các bài kế tiếp để mở bài này.</p>
+              <div className="lesson-lock__actions">
+                <button type="button" className="button" onClick={() => handleSelectLesson(lessonPath.current.id)}>
+                  Học tiếp bài đang dở
+                </button>
+              </div>
+            </section>
           ) : hasLessonAccess ? (
             <>
               <div className="learning-lesson-title-row">
@@ -4331,6 +4381,7 @@ export default function LearningPage() {
                         ? 'Tiến độ đã được lưu cho tài khoản học viên này.'
                         : 'Học xong bài thì tiến độ tự động được lưu.'}
                     </p>
+                    {nextLessonBlocker ? <p id="next-lesson-blocker">{nextLessonBlocker}</p> : null}
                     {progressError ? (
                       <p className="auth-message auth-message--error" role="alert">
                         {progressError}{' '}
@@ -4358,8 +4409,9 @@ export default function LearningPage() {
                   <button
                     type="button"
                     className="button learning-next-button"
-                    onClick={handleNextLessonClick}
-                    disabled={!nextLesson}
+                    onClick={() => void handleNextLessonClick()}
+                    disabled={!nextLesson || progressSaving || Boolean(nextLessonBlocker)}
+                    aria-describedby={nextLessonBlocker ? 'next-lesson-blocker' : undefined}
                   >
                     Bài tiếp theo
                     <span aria-hidden="true">→</span>

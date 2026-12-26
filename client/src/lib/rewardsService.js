@@ -24,8 +24,8 @@ export function getWatchProgress(lessonId, token) {
   return call(`/api/rewards/watch/${lessonId}`, { token });
 }
 
-export function reportWatching(lessonId, token) {
-  return call('/api/rewards/watch', { method: 'POST', token, body: { lessonId } });
+export function reportWatching(lessonId, token, { resumed = false } = {}) {
+  return call('/api/rewards/watch', { method: 'POST', token, body: { lessonId, resumed } });
 }
 
 export function submitExerciseForCups({ lessonId, tabId, answers }, token) {

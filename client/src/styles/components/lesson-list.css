@@ -257,7 +257,11 @@ button.lesson-list-item {
   cursor: pointer;
 }
 
-button.lesson-list-item:hover {
+button.lesson-list-item:disabled {
+  cursor: not-allowed;
+}
+
+button.lesson-list-item:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
