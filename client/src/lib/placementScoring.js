@@ -351,13 +351,37 @@ export function gradeWriting({ task1 = '', task2 = '' } = {}) {
 // ─── Speaking ─────────────────────────────────────────────────────────────────
 
 // Số từ "đủ ý" mong đợi cho mỗi kiểu câu.
-const EXPECTED_WORDS = { 'Part 1': 30, 'Part 2': 150, 'Part 3': 55 };
-const BAND_FOR_WPM = [[30, 3.5], [60, 4.5], [85, 5.5], [105, 6.5], [125, 7], [150, 7.5], [190, 7]];
-const BAND_FOR_CONFIDENCE = [[0.4, 4], [0.6, 5], [0.75, 6], [0.85, 6.5], [0.92, 7.5], [0.97, 8]];
+const EXPECTED_WORDS = { 'Part 1': 30, 'Part 2': 170, 'Part 3': 60 };
+const BAND_FOR_WPM = [[30, 2], [60, 4], [85, 5], [105, 5.5], [125, 6.5], [150, 7.5], [190, 7]];
+const BAND_FOR_CONFIDENCE = [[0.4, 2.5], [0.6, 4], [0.75, 5], [0.85, 5.5], [0.92, 6.5], [0.97, 7.5]];
+
+// Độ đa dạng từ đo trên từng đoạn 100 từ rồi lấy trung bình, để nói dài mà toàn
+// từ cơ bản không tự được điểm cao.
+function windowedGuiraud(tokens, size = 100) {
+  if (tokens.length <= size) return lexicalStats(tokens).guiraud;
+  const values = [];
+  for (let start = 0; start + size <= tokens.length; start += 25) {
+    values.push(lexicalStats(tokens.slice(start, start + size)).guiraud);
+  }
+  return mean(values);
+}
+
+// Tỉ lệ cụm 3 từ bị nói lại (0 = không lặp, gần 1 = nói đi nói lại một câu).
+function repeatedPhraseRatio(items) {
+  const phrases = items.flatMap(({ tokens }) => tokens.slice(2).map((_, i) => tokens.slice(i, i + 3).join(' ')));
+  return phrases.length ? 1 - new Set(phrases).size / phrases.length : 0;
+}
+
+// Chỉ đọc lại câu hỏi thì không tính là trả lời.
+function isQuestionEcho(tokens, question) {
+  const asked = new Set(tokenize(question));
+  return tokens.length >= 4 && asked.size > 0 && tokens.filter((token) => asked.has(token)).length / tokens.length >= 0.9;
+}
 
 export function gradeSpeaking(answers = []) {
   const items = answers.map((item) => {
-    const tokens = tokenize(item.transcript);
+    const spoken = tokenize(item.transcript);
+    const tokens = isQuestionEcho(spoken, item.question) ? [] : spoken;
     return { ...item, tokens, words: tokens.length };
   });
   const totalWords = items.reduce((sum, item) => sum + item.words, 0);
@@ -385,7 +409,10 @@ export function gradeSpeaking(answers = []) {
   const fillerRatio = fillers / Math.max(totalWords, 1);
   const linkers = countPhrases(normalized, LINKERS);
   const complex = countPhrases(normalized, COMPLEX_MARKERS);
-  const lexical = lexicalStats(allTokens.filter((token) => !FILLERS.includes(token)));
+  const contentTokens = allTokens.filter((token) => !FILLERS.includes(token));
+  const lexical = { ...lexicalStats(contentTokens), guiraud: windowedGuiraud(contentTokens) };
+  const repeatRatio = repeatedPhraseRatio(answered);
+  const repeatPenalty = scale(repeatRatio, [[0.12, 0], [0.25, 0.5], [0.45, 1.5], [0.7, 2.5]]);
   const academic = countPhrases(normalized, ACADEMIC_WORDS);
   const part2 = items.find((item) => item.part === 'Part 2');
   const part2Past = part2 ? countPhrases(` ${part2.tokens.join(' ')} `, ['went', 'was', 'were', 'did', 'had', 'visited', 'stayed', 'saw', 'took', 'travelled', 'traveled', 'ate', 'spent']).distinct : 0;
@@ -394,37 +421,47 @@ export function gradeSpeaking(answers = []) {
 
   // Fluency & Coherence
   let fluency =
-    scale(wpm, BAND_FOR_WPM) * 0.45 +
-    scale(completeness, [[0, 2], [0.3, 4], [0.55, 5], [0.75, 6], [0.95, 7], [1.1, 7.5]]) * 0.4 +
-    scale((linkers.hits / Math.max(answered.length, 1)), [[0, 4], [0.5, 5], [1, 6], [1.8, 7], [2.5, 7.5]]) * 0.15;
-  fluency -= scale(fillerRatio, [[0, 0], [0.03, 0.25], [0.06, 0.75], [0.12, 1.5]]);
+    scale(wpm, BAND_FOR_WPM) * 0.35 +
+    scale(completeness, [[0, 1], [0.3, 3], [0.55, 4.5], [0.75, 5.5], [0.95, 6.5], [1.1, 7.5]]) * 0.45 +
+    scale(linkers.distinct, [[0, 3], [2, 4], [4, 5], [7, 6], [10, 7], [14, 7.5]]) * 0.2;
+  fluency -= scale(fillerRatio, [[0, 0], [0.03, 0.5], [0.06, 1], [0.12, 2]]) + repeatPenalty;
 
   // Lexical Resource
   const lexicalScore =
-    scale(lexical.guiraud, [[3, 3.5], [5, 4.5], [6.5, 5.5], [8, 6.5], [9.5, 7.5], [11, 8]]) * 0.6 +
-    scale(lexical.longRatio, [[0.03, 4], [0.07, 5], [0.11, 6], [0.15, 7], [0.2, 7.5]]) * 0.25 +
-    scale((academic.distinct / Math.max(totalWords, 1)) * 100, [[0, 4.5], [0.8, 5.5], [1.8, 6.5], [3, 7.5]]) * 0.15;
+    scale(lexical.guiraud, [[3, 2], [4.5, 3], [5.5, 4], [6.3, 5], [7, 6], [7.6, 7], [8.2, 8]]) * 0.5 +
+    scale(lexical.longRatio, [[0.03, 3], [0.07, 4], [0.11, 5], [0.16, 6], [0.21, 7], [0.26, 8]]) * 0.3 +
+    scale(academic.distinct, [[0, 3], [2, 4.5], [5, 5.5], [9, 6.5], [14, 7.5]]) * 0.2 -
+    repeatPenalty * 0.5;
 
   // Grammatical Range & Accuracy (lời nói không có dấu câu → đo theo câu trả lời)
   const complexPerAnswer = complex.hits / Math.max(answered.length, 1);
   let grammar =
-    scale(complexPerAnswer, [[0, 3.5], [0.5, 4.5], [1.2, 5.5], [2.2, 6.5], [3.5, 7], [5, 7.5]]) * 0.6 +
-    scale(totalWords / Math.max(answered.length, 1), [[5, 3.5], [15, 4.5], [30, 5.5], [50, 6.5], [70, 7]]) * 0.4;
-  if (part2 && part2.words > 30) grammar += part2Past >= 3 ? 0.25 : -0.25;
+    scale(complexPerAnswer, [[0, 2.5], [0.5, 3.5], [1.2, 5], [2.2, 6], [3.5, 7], [5, 7.5]]) * 0.4 +
+    scale(complex.distinct, [[0, 2.5], [3, 4], [6, 5.5], [9, 6.5], [13, 7.5]]) * 0.35 +
+    scale(totalWords / Math.max(answered.length, 1), [[5, 2.5], [15, 4], [30, 5.5], [50, 6.5], [70, 7.5]]) * 0.25;
+  if (part2 && part2.words > 30 && part2Past < 3) grammar -= 0.5;
+  grammar -= repeatPenalty;
 
-  // Pronunciation: ước tính từ độ rõ trình duyệt nhận dạng, kéo gần các tiêu chí khác.
+  // Pronunciation: ước tính từ độ rõ trình duyệt nhận dạng, kéo gần các tiêu chí khác
+  // (nói vài từ rõ ràng không đủ để được điểm phát âm cao).
   const others = mean([fluency, lexicalScore, grammar]);
-  const pronunciation = avgConfidence ? scale(avgConfidence, BAND_FOR_CONFIDENCE) * 0.5 + others * 0.5 : others;
+  const pronunciation = avgConfidence
+    ? Math.min(scale(avgConfidence, BAND_FOR_CONFIDENCE) * 0.5 + others * 0.5, others + 1)
+    : others;
 
-  // Bỏ nhiều câu không trả lời thì giới hạn band (như giám khảo thật).
-  const cap = scale(answeredRatio, [[0, 2], [0.3, 4], [0.6, 5.5], [0.85, 7], [1, 9]]);
+  // Bỏ câu không trả lời, hoặc gần như bỏ Part 2, thì giới hạn band.
+  const part2Cap = part2 ? scale(part2.words, [[0, 4], [40, 4.5], [80, 5.5], [120, 9]]) : 9;
+  const cap = Math.min(scale(answeredRatio, [[0, 1], [0.3, 3], [0.6, 4.5], [0.85, 6], [1, 9]]), part2Cap);
+  // Có nói thì sàn 1, trần 8.5 vì chỉ số bề mặt không đủ chắc để cho 9.
+  const fit = (value) => roundHalf(clamp(Math.min(value, cap), 1, 8.5));
   const criteria = {
-    'Fluency & Coherence': roundHalf(Math.min(fluency, cap)),
-    'Lexical Resource': roundHalf(Math.min(lexicalScore, cap + 0.5)),
-    'Grammar': roundHalf(Math.min(grammar, cap + 0.5)),
-    'Pronunciation': roundHalf(Math.min(pronunciation, cap + 0.5))
+    'Fluency & Coherence': fit(fluency),
+    'Lexical Resource': fit(lexicalScore),
+    'Grammar': fit(grammar),
+    'Pronunciation': fit(pronunciation)
   };
-  const band = roundHalf(mean(Object.values(criteria)));
+  // Trung bình 4 tiêu chí, làm tròn xuống 0.5.
+  const band = Math.floor(mean(Object.values(criteria)) * 2) / 2;
 
   const feedback = {
     'Fluency & Coherence':
@@ -434,7 +471,7 @@ export function gradeSpeaking(answers = []) {
           ? 'Câu trả lời còn ngắn so với yêu cầu. Mỗi câu Part 1 nên 2–3 câu, Part 3 nên nêu ý + giải thích + ví dụ.'
           : 'Nói khá trôi chảy, các ý có độ dài phù hợp.' + (fillerRatio > 0.04 ? ' Hạn chế "um, uh" khi suy nghĩ.' : ''),
     'Lexical Resource':
-      lexical.guiraud < 6
+      lexical.guiraud < 6 || repeatRatio > 0.25
         ? 'Vốn từ còn hạn chế, lặp từ nhiều. Học thêm từ theo chủ đề quê hương, du lịch, công nghệ.'
         : 'Dùng từ khá đa dạng theo chủ đề.' + (academic.distinct < 3 ? ' Thử dùng thêm từ ít phổ biến hơn (memorable, convenient, significant...).' : ''),
     'Grammar':
@@ -450,9 +487,10 @@ export function gradeSpeaking(answers = []) {
   const strengths = [];
   const improvements = [];
   if (wpm >= 100 && completeness >= 0.75) strengths.push('Nói trôi chảy, trả lời đủ ý.');
-  if (lexical.guiraud >= 7.5) strengths.push('Vốn từ phong phú.');
+  if (lexical.guiraud >= 7 && lexicalScore >= 6) strengths.push('Vốn từ phong phú.');
   if (complexPerAnswer >= 2) strengths.push('Dùng được nhiều cấu trúc câu phức.');
   if (answeredRatio < 1) improvements.push('Trả lời đủ tất cả câu hỏi, không bỏ trống.');
+  if (repeatRatio > 0.25) improvements.push('Tránh nói lặp lại cùng một câu, hãy thêm ý mới.');
   if (completeness < 0.75) improvements.push('Mở rộng câu trả lời: ý chính → lý do → ví dụ.');
   if (complexPerAnswer < 1.2) improvements.push('Luyện câu phức để tăng điểm ngữ pháp.');
   if (fillerRatio > 0.04) improvements.push('Giảm các từ đệm "um, uh" khi suy nghĩ.');

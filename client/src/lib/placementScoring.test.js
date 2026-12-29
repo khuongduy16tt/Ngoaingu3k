@@ -114,11 +114,50 @@ describe('gradeSpeaking', () => {
           'Technology has made travelling much more convenient for example we can book tickets online and use maps on our phones so we rarely get lost',
           'Although tourism can damage the environment I believe it has more advantages because it creates jobs and helps people understand other cultures'
         ],
-        { seconds: [25, 110, 45], confidence: 0.93 }
+        // Người nói khá: khoảng 110–120 từ/phút.
+        { seconds: [12, 55, 14], confidence: 0.93 }
       )
     );
     expect(weak.band).toBeLessThan(good.band);
     expect(weak.band).toBeLessThanOrEqual(4.5);
     expect(good.band).toBeGreaterThanOrEqual(6);
+  });
+
+  const BASIC_PART2 =
+    'last year i went to da nang with my family we went by plane and we stayed in a hotel near the beach we ate seafood and we swam every day the weather was very hot but i was happy i like this trip because i spent time with my family and i took many photos';
+  const BASIC = speakingAnswers(
+    [
+      'i come from hanoi it is a big city in vietnam and i live with my family',
+      'i like the food because it is very good and it is cheap',
+      'yes it has many new buildings and many cars now',
+      'yes i want to live there because my family is there'
+    ],
+    BASIC_PART2,
+    ['people like travelling because they want to relax and see new places', 'i think travel with friends is more fun because we can talk and play'],
+    { seconds: [10, 45, 12], confidence: 0.9 }
+  );
+
+  it('không cho bài nói đơn giản, câu ngắn quá 4.5', () => {
+    const { band } = gradeSpeaking(BASIC);
+    expect(band).toBeGreaterThanOrEqual(3);
+    expect(band).toBeLessThanOrEqual(4.5);
+  });
+
+  it('nói đi nói lại một câu thì điểm thấp dù nói dài và rõ', () => {
+    const loop = (times) => Array(times).fill('i like it because it is very good and people like it').join(' ');
+    const result = gradeSpeaking(
+      speakingAnswers(Array(4).fill(loop(3)), loop(14), Array(4).fill(loop(5)), { seconds: [16, 75, 26], confidence: 0.95 })
+    );
+    expect(result.band).toBeLessThanOrEqual(3);
+  });
+
+  it('bỏ Part 2 thì không quá 4', () => {
+    const answers = BASIC.map((item) => (item.part === 'Part 2' ? { ...item, transcript: '', seconds: 0 } : item));
+    expect(gradeSpeaking(answers).band).toBeLessThanOrEqual(4);
+  });
+
+  it('chỉ đọc lại câu hỏi thì không tính là trả lời', () => {
+    const answers = PART1.map((question) => ({ part: 'Part 1', question, transcript: question, seconds: 5, confidence: 0.95 }));
+    expect(gradeSpeaking(answers).band).toBe(0);
   });
 });
