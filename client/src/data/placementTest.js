@@ -121,10 +121,12 @@ export const placementTest = {
                   "number": 7,
                   "type": "fill_blank",
                   "prompt": "Phone number: ____",
-                  "correctAnswer": "07434 379 562",
+                  "correctAnswer": "0734379562",
                   "acceptedAnswers": [
-                    "07434 379 562",
-                    "07434379562"
+                    "0734379562",
+                    "0734 379 562",
+                    "073 437 9562",
+                    "07343 79562"
                   ]
                 },
                 {
