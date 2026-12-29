@@ -189,7 +189,7 @@ export function ConsultationPopup() {
             </h2>
             <p className="consult-popup__lead">Hoàn lại toàn bộ học phí khi bạn:</p>
             <ol className="free100__rules">
-              <li>Tham gia đủ 90% số buổi học</li>
+              <li>Tham gia đủ 90% số bài học</li>
               <li>Học đủ 90% thời lượng mỗi bài học</li>
               <li>Hoàn thành 90% bài tập</li>
               <li>Đạt chuẩn đầu ra</li>

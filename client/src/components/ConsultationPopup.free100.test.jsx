@@ -49,7 +49,7 @@ describe('ConsultationPopup — miễn phí 100%', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tìm hiểu thêm' }));
 
     expect(screen.getByText(/hoàn tiền 100%/i)).toBeInTheDocument();
-    expect(screen.getByText(/90% số buổi/)).toBeInTheDocument();
+    expect(screen.getByText(/90% số bài học/)).toBeInTheDocument();
     expect(screen.getByText('Học đủ 90% thời lượng mỗi bài học')).toBeInTheDocument();
     expect(screen.getByText('Hoàn thành 90% bài tập')).toBeInTheDocument();
     expect(screen.getByText('Đạt chuẩn đầu ra')).toBeInTheDocument();
