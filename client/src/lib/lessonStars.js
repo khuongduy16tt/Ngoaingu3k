@@ -14,15 +14,6 @@ export function isLessonComplete(lesson, progressMap = {}) {
   return Boolean(progressMap?.[lesson?.id]?.completed || lesson?.status === 'done');
 }
 
-/**
- * Học theo lộ trình: mở các bài đã xong và bài chưa xong đầu tiên, khóa phần còn
- * lại. Trả về bài cần học tiếp và tập id các bài đang khóa.
- */
-export function getLessonPath(lessons = [], progressMap = {}) {
-  const pending = lessons.filter((lesson) => !isLessonComplete(lesson, progressMap));
-  return { current: pending[0] || null, lockedIds: new Set(pending.slice(1).map((lesson) => lesson.id)) };
-}
-
 // Trả về null khi bài chưa có điểm để phân biệt "chưa chấm" với "được 0 điểm".
 function getScoreRatio(progressRecord) {
   const maxScore = Number(progressRecord?.maxScore ?? progressRecord?.max_score ?? 0);

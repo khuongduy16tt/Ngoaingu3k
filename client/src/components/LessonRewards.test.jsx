@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as service from '../lib/rewardsService';
 import { CourseLessonList } from './CourseLessonList';
-import { getLessonPath } from '../lib/lessonStars';
 import { LessonRewards, WatchProgress } from './LessonRewards';
 
 const rewards = {
@@ -52,29 +51,13 @@ describe('LessonRewards', () => {
   });
 });
 
-describe('Học theo lộ trình', () => {
-  const lessons = ['l1', 'l2', 'l3', 'l4'].map((id) => ({ id, title: `Bài ${id}` }));
-
-  it('mở bài đã xong và bài kế tiếp, khóa phần còn lại', () => {
-    expect([...getLessonPath(lessons, {}).lockedIds]).toEqual(['l2', 'l3', 'l4']);
-    const path = getLessonPath(lessons, { l1: { completed: true }, l3: { completed: true } });
-    expect(path.current.id).toBe('l2');
-    expect([...path.lockedIds]).toEqual(['l4']);
-  });
-
-  it('bài đang khóa không bấm được', () => {
+describe('Học tự do', () => {
+  it('chưa xong bài 1 vẫn mở được bài bất kỳ', () => {
     const onSelect = vi.fn();
-    render(
-      <CourseLessonList
-        sections={[{ title: 'C1', lessons }]}
-        onSelectLesson={onSelect}
-        lockedLessonIds={getLessonPath(lessons, {}).lockedIds}
-      />
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Bài l2/ }));
-    expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Bài l1/ }));
-    expect(onSelect).toHaveBeenCalledWith('l1');
+    const lessons = ['l1', 'l2', 'l3'].map((id) => ({ id, title: `Bài ${id}` }));
+    render(<CourseLessonList sections={[{ title: 'C1', lessons }]} progressMap={{}} onSelectLesson={onSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bài l3/ }));
+    expect(onSelect).toHaveBeenCalledWith('l3');
   });
 });
 

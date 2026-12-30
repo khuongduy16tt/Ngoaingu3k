@@ -121,8 +121,6 @@ export function CourseLessonList({
   totalLessonsCount,
   selectedLessonId = '',
   onSelectLesson,
-  // Id các bài chưa tới lượt học (Set): hiện ổ khóa và không bấm được.
-  lockedLessonIds = null,
   expandedSections,
   onToggleSection,
   emptyMessage = 'Khóa học chưa có bài học.',
@@ -383,8 +381,7 @@ export function CourseLessonList({
                         const isDone = isLessonComplete(lesson, progressMap);
                         const stars = getLessonStars(lesson, progressMap);
                         const lessonCups = cupMap ? sumCups([lesson], cupMap) : null;
-                        const isWaiting = Boolean(lockedLessonIds?.has(lesson.id));
-                        const isLocked = isWaiting || (!isDone && lesson.status === 'locked');
+                        const isLocked = !isDone && lesson.status === 'locked';
                         const className = `lesson-list-item ${isDone ? 'is-done' : ''} ${
                           isLocked ? 'is-locked' : ''
                         } ${selectedLessonId && selectedLessonId === lesson.id ? 'is-selected' : ''}`;
@@ -409,8 +406,6 @@ export function CourseLessonList({
                           <button
                             type="button"
                             className={className}
-                            disabled={isWaiting}
-                            title={isWaiting ? 'Học xong bài trước để mở bài này' : undefined}
                             onClick={() => onSelectLesson(lesson.id)}
                           >
                             {content}

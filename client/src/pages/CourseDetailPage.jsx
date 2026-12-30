@@ -16,7 +16,7 @@ import { PackagePicker } from '../components/PackagePicker';
 import { AddToCartButton } from '../components/AddToCartButton';
 import { handleRemoteImageError, supabaseImageSrcSet, supabaseImageUrl } from '../lib/imageCdn';
 import { getLessonProgress } from '../lib/progressService';
-import { getLessonPath, isLessonComplete } from '../lib/lessonStars';
+import { isLessonComplete } from '../lib/lessonStars';
 import { getCourseRewards } from '../lib/rewardsService';
 import { getEffectiveRole } from '../lib/permissions';
 import { useAuth } from '../providers/AuthProvider';
@@ -54,7 +54,6 @@ export default function CourseDetailPage() {
   const [paymentCheckNote, setPaymentCheckNote] = useState('');
   const [feedback, setFeedback] = useState('');
   const [lessonProgressMap, setLessonProgressMap] = useState({});
-  const [progressCourseId, setProgressCourseId] = useState('');
   const [rewards, setRewards] = useState(null);
   const [withTutoring, setWithTutoring] = useState(false);
   const [tutoringCourseIds, setTutoringCourseIds] = useState([]);
@@ -179,7 +178,6 @@ export default function CourseDetailPage() {
 
       if (alive) {
         setLessonProgressMap(nextProgress);
-        setProgressCourseId(course.id);
       }
     }
 
@@ -189,15 +187,6 @@ export default function CourseDetailPage() {
       alive = false;
     };
   }, [auth.user?.id, auth.user?.email, course?.id, courseLessons]);
-
-  // Khớp với phòng học: học viên phải xong bài trước mới mở được bài sau.
-  const lockedLessonIds = useMemo(
-    () =>
-      isOwned && currentRole === 'student' && progressCourseId === course?.id
-        ? getLessonPath(courseLessons, lessonProgressMap).lockedIds
-        : null,
-    [isOwned, currentRole, progressCourseId, course?.id, courseLessons, lessonProgressMap]
-  );
 
   useEffect(() => {
     let alive = true;
@@ -520,7 +509,6 @@ export default function CourseDetailPage() {
           sectionOffset={(sectionPagination.page - 1) * sectionPagination.pageSize}
           totalLessonsCount={courseLessons.length}
           completedLessonsCount={courseLessons.filter((lesson) => isLessonComplete(lesson, lessonProgressMap)).length}
-          lockedLessonIds={lockedLessonIds}
           onSelectLesson={isOwned ? (lessonId) => navigate(`/learn/${course.id}/${lessonId}`) : undefined}
           footer={<PaginationControls {...sectionPagination} label="chương" />}
         />
